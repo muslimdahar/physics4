@@ -1,0 +1,539 @@
+/* بحر الفيزياء — interactive labs (full screen) */
+{
+const NS='http://www.w3.org/2000/svg';
+const $=(t,a={},h='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(h)e.innerHTML=h;return e};
+const S=(t,a={})=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const fx=(v,d=2)=>(+v).toFixed(d);
+const FT='font-family="Crimson Text,serif" font-style="italic"';
+
+/* modal shell */
+const lab=$('div',{class:'lab',role:'dialog','aria-modal':'true'});
+lab.innerHTML='<header><span class="ic">🔬</span><div><b></b><small></small></div><button class="x" aria-label="إغلاق">✕</button></header><div class="lb"><div class="stage"></div><div class="panel"></div></div>';
+document.body.append(lab);
+const stage=lab.querySelector('.stage'),panel=lab.querySelector('.panel');
+let stop=null;
+function close(){lab.classList.remove('open');if(stop)stop();stop=null;stage.innerHTML='';panel.innerHTML=''}
+lab.querySelector('.x').onclick=close;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lab.classList.contains('open'))close()});
+function open(key){const L=LABS[key];if(!L)return;
+  lab.querySelector('header b').textContent=L.t;lab.querySelector('header small').textContent=L.s;
+  stage.innerHTML='';panel.innerHTML='';lab.classList.add('open');stop=L.init()||null}
+document.addEventListener('click',e=>{const b=e.target.closest('.labbtn');if(b&&!b.closest('.th'))open(b.dataset.lab)});
+
+/* panel helpers */
+const card=(title,html='',cls='')=>{const c=$('div',{class:'card '+cls},(title?'<h4>'+title+'</h4>':'')+html);panel.append(c);return c};
+const slider=(c,label,min,max,step,val,unit,cb)=>{
+  const l=$('label',{},label+' <span class="v"></span>');const r=$('input',{type:'range',min,max,step,value:val});l.append(r);c.append(l);
+  const v=l.querySelector('.v');v.textContent=val+(unit?' '+unit:'');const f=()=>{v.textContent=r.value+(unit?' '+unit:'');cb(+r.value)};r.oninput=f;
+  return{set:x=>{r.value=x;f()},get:()=>+r.value,el:r,fire:f}};
+const btns=(c,list)=>{const w=$('div',{class:'btns'});list.forEach(([t,f,cls])=>{const b=$('button',{type:'button',class:cls||''},t);b.onclick=()=>f(b);w.append(b)});c.append(w);return w};
+const ro=(c,items)=>{const w=$('div',{class:'ro'});const o={};items.forEach(([k,t])=>{const d=$('div',{},t+'<b>–</b>');w.append(d);o[k]=d.querySelector('b')});c.append(w);return o};
+const sum=html=>card('الخلاصة',html,'sum');
+const svg=(vb)=>{const s=S('svg',{viewBox:vb});stage.append(s);return s};
+
+const LABS={
+
+/* ---------------- 1. radian ---------------- */
+radian:{t:'مختبر الزاوية نصف القطرية',s:'متى تساوي الزاوية 1 rad؟ ولماذا الدائرة = 2π rad؟',init(){
+  const s=svg('0 0 400 400');let th=57.3,R=120,wrap=false;
+  s.innerHTML=`<circle id="c" cx="200" cy="200" fill="#08324d" stroke="#2a6f93" stroke-width="2"/>
+  <path id="sec" fill="#2ad4c9" opacity=".25"/><path id="arc" fill="none" stroke="#2ad4c9" stroke-width="7" stroke-linecap="round"/>
+  <line id="r1" x1="200" y1="200" stroke="#fff" stroke-width="3"/><line id="r2" x1="200" y1="200" stroke="#fff" stroke-width="3"/>
+  <g id="ticks"></g><circle cx="200" cy="200" r="5" fill="#ecc987"/>
+  <text id="lr" ${FT} font-size="20" fill="#fff">r</text><text id="lt" ${FT} font-size="18" fill="#ecc987" text-anchor="middle"></text>`;
+  const q=id=>s.querySelector('#'+id);
+  const P=(a,r=R)=>[200+r*Math.cos(a*Math.PI/180),200-r*Math.sin(a*Math.PI/180)];
+  const c1=card('التحكم');const o=ro(card('القراءات'),[['d','الزاوية بالدرجات'],['r','الزاوية بالراديان'],['L','طول القوس L'],['k','L ÷ r']]);
+  const A=slider(c1,'الزاوية θ',0,360,0.1,th,'°',v=>{th=v;draw()});
+  slider(c1,'نصف القطر r',60,150,1,R,'px',v=>{R=v;draw()});
+  btns(c1,[['القوس = نصف القطر',()=>A.set(57.3)],['نصف دائرة',()=>A.set(180)],['دائرة كاملة',()=>A.set(360)],['لفّي نصف القطر حول الدائرة',b=>{wrap=!wrap;b.classList.toggle('on',wrap);draw()},'alt']]);
+  sum(`<p>عندما يصبح طول القوس مساوياً لنصف القطر تكون الزاوية <span class="f">1 rad ≈ 57.3°</span> مهما كان حجم الدائرة.</p><p>نصف القطر يلتفّ حول الدائرة <b>6 مرات وجزءاً</b> (<span class="f">2π ≈ 6.28</span>) لذلك <span class="f">360° = 2π rad</span>.</p>`);
+  function draw(){
+    q('c').setAttribute('r',R);const [x,y]=P(th);const big=th>180?1:0;
+    if(th>=359.9){q('arc').setAttribute('d',`M${200+R} 200 A${R} ${R} 0 1 0 ${200-R} 200 A${R} ${R} 0 1 0 ${200+R} 200`);q('sec').setAttribute('d',`M${200+R} 200 A${R} ${R} 0 1 0 ${200-R} 200 A${R} ${R} 0 1 0 ${200+R} 200Z`)}
+    else{q('arc').setAttribute('d',`M${200+R} 200 A${R} ${R} 0 ${big} 0 ${x} ${y}`);q('sec').setAttribute('d',`M200 200 L${200+R} 200 A${R} ${R} 0 ${big} 0 ${x} ${y}Z`)}
+    q('r1').setAttribute('x2',200+R);q('r1').setAttribute('y2',200);q('r2').setAttribute('x2',x);q('r2').setAttribute('y2',y);
+    q('lr').setAttribute('x',200+R/2-5);q('lr').setAttribute('y',222);
+    const rad=th*Math.PI/180;const [tx,ty]=P(th/2,R+26);q('lt').setAttribute('x',tx);q('lt').setAttribute('y',ty+6);q('lt').textContent=fx(rad,2)+' rad';
+    const g=q('ticks');g.innerHTML='';
+    if(wrap){for(let k=1;k<=6;k++){const a=k*57.2958;const [a1,b1]=P(a,R-12),[a2,b2]=P(a,R+12),[lx,ly]=P(a,R-30);
+      g.append(S('line',{x1:a1,y1:b1,x2:a2,y2:b2,stroke:'#ecc987','stroke-width':3}));const t=S('text',{x:lx,y:ly+6,fill:'#ecc987','font-size':16,'text-anchor':'middle','font-family':'Inter'});t.textContent=k;g.append(t)}}
+    o.d.textContent=fx(th,1)+'°';o.r.textContent=fx(rad,3)+' rad';o.L.textContent=fx(R/30*rad,2)+' cm';o.k.textContent=fx(rad,3)}
+  A.fire();}},
+
+/* ---------------- 2. measurement errors ---------------- */
+errors:{t:'مختبر أخطاء القياس',s:'المسطرة أم المايكرومتر؟ وهل يفيد تكرار القياس؟',init(){
+  const TRUE=1.327;let inst='ruler',reads=[],show=false;
+  const s=svg('0 0 640 360');
+  const c1=card('الجهاز والقياس');
+  const ib=btns(c1,[['مسطرة (<bdi>1 mm</bdi>)',b=>setI('ruler',b),'on'],['مايكرومتر (<bdi>0.01 mm</bdi>)',b=>setI('micro',b)]]);
+  btns(c1,[['قيسي مرة',()=>meas(1)],['10 قياسات',()=>meas(10)],['امسحي',()=>{reads=[];draw()},'alt'],['اكشفي القيمة الحقيقية',b=>{show=!show;b.classList.toggle('on',show);draw()},'alt']]);
+  const o=ro(card('القراءات'),[['last','آخر قراءة'],['n','عدد القياسات'],['m','المتوسط الحسابي'],['e','الفرق عن الحقيقية']]);
+  const lc=card('القراءات المسجلة','<div class="list"></div>');const list=lc.querySelector('.list');
+  sum(`<p>بالمسطرة تبقى القراءات <span class="f">1.3 cm</span> تقريباً مهما كررتِ، لأن <b>خطأ الجهاز</b> سببه قراءته الصغرى، والتكرار لا يقلله.</p><p>بالمايكرومتر تختلف القراءات قليلاً بسبب <b>الأخطاء الشخصية العشوائية</b>، و<b>المتوسط الحسابي</b> لقراءات كثيرة يقترب من القيمة الحقيقية.</p>`);
+  function setI(i,b){inst=i;reads=[];[...ib.children].forEach(x=>x.classList.toggle('on',x===b));draw()}
+  const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  function meas(n){const st=inst==='ruler'?0.1:0.001;for(let i=0;i<n;i++)reads.push(Math.round((TRUE+gauss()*0.012)/st)*st);draw()}
+  function draw(){
+    const st=inst==='ruler'?0.1:0.001,dp=inst==='ruler'?1:3,x0=1.20,x1=1.45,X=v=>60+(v-x0)/(x1-x0)*520;
+    let h=`<text x="320" y="34" fill="#9fd8e0" font-size="15" text-anchor="middle" direction="rtl">منظر مكبَّر للتدريج (الأرقام بالسنتيمتر)</text>
+    <rect x="${X(x0)-40}" y="90" width="${X(TRUE)-X(x0)+40}" height="70" rx="6" fill="#8aa4b5"/><rect x="${X(x0)-40}" y="90" width="${X(TRUE)-X(x0)+40}" height="16" rx="6" fill="#b8ccd8"/>
+    <rect x="40" y="170" width="560" height="${inst==='ruler'?90:110}" rx="8" fill="${inst==='ruler'?'#f3e2b3':'#d7e3ea'}"/>`;
+    if(inst==='ruler'){for(let v=1.2;v<=1.4501;v+=0.01){const big=Math.abs(v*10-Math.round(v*10))<1e-6;h+=`<line x1="${X(v)}" x2="${X(v)}" y1="170" y2="${big?215:192}" stroke="#3b2a12" stroke-width="${big?2.5:1}"/>`;if(big)h+=`<text x="${X(v)}" y="240" font-size="15" text-anchor="middle" fill="#3b2a12" font-family="Inter">${v.toFixed(1)}</text>`}
+      h+=`<text x="320" y="292" fill="#ecc987" font-size="14" text-anchor="middle" direction="rtl">القراءة الصغرى للمسطرة ملمتر واحد (الخطوط الرفيعة للتوضيح فقط)</text>`}
+    else{for(let v=1.2;v<=1.4501;v+=0.001){const k=Math.round(v*1000);const big=k%10===0,mid=k%5===0;h+=`<line x1="${X(v)}" x2="${X(v)}" y1="170" y2="${big?225:mid?205:190}" stroke="#0b2238" stroke-width="${big?2:.7}"/>`;if(big&&k%20===0)h+=`<text x="${X(v)}" y="252" font-size="13" text-anchor="middle" fill="#0b2238" font-family="Inter">${v.toFixed(2)}</text>`}
+      h+=`<text x="320" y="306" fill="#ecc987" font-size="14" text-anchor="middle" direction="rtl">القراءة الصغرى للمايكرومتر جزء من مئة من الملمتر</text>`}
+    if(reads.length){const r=reads[reads.length-1];h+=`<line x1="${X(r)}" x2="${X(r)}" y1="70" y2="170" stroke="#ff6b6b" stroke-width="3"/><text x="${X(r)}" y="64" fill="#ff6b6b" font-size="16" text-anchor="middle" font-family="Inter">${r.toFixed(dp)}</text>`}
+    if(show)h+=`<line x1="${X(TRUE)}" x2="${X(TRUE)}" y1="80" y2="345" stroke="#2ad4c9" stroke-width="2" stroke-dasharray="6 5"/><text x="${X(TRUE)+6}" y="340" fill="#2ad4c9" font-size="14" font-family="Inter">1.327 cm</text>`;
+    s.innerHTML=h;
+    const m=reads.reduce((a,b)=>a+b,0)/(reads.length||1);
+    o.last.textContent=reads.length?reads[reads.length-1].toFixed(dp)+' cm':'–';o.n.textContent=reads.length;
+    o.m.textContent=reads.length?m.toFixed(4)+' cm':'–';o.e.textContent=reads.length?(show?Math.abs(m-TRUE).toFixed(4)+' cm':'؟'):'–';
+    list.innerHTML=reads.slice(-40).map(r=>'<span>'+r.toFixed(dp)+'</span>').join('')}
+  draw();}},
+
+/* ---------------- 3. graph & slope ---------------- */
+graph:{t:'مختبر الرسم البياني والميل',s:'سيارة بانطلاق ثابت: من الجدول إلى الخط إلى الميل',init(){
+  let v=80,n=0,line=false,t1=0.5,t2=1;const T=[0.25,0.5,0.75,1,1.25];
+  const s=svg('0 0 560 420');const X=t=>70+t/1.4*460,Y=d=>370-d/160*330;
+  const c1=card('التحكم');const tb=$('div',{style:'font:500 14px Inter;direction:ltr;margin-bottom:8px;color:#cfe9ef'});c1.append(tb);
+  slider(c1,'انطلاق السيارة v',40,120,10,v,'km/h',x=>{v=x;draw()});
+  btns(c1,[['عيّني النقطة التالية',()=>{n=Math.min(5,n+1);draw()}],['ارسمي الخط',b=>{n=5;line=true;draw()}],['من جديد',()=>{n=0;line=false;draw()},'alt']]);
+  const c2=card('النقطتان P₁ و P₂ على الخط');
+  slider(c2,'t₁',0.1,1.3,0.05,t1,'h',x=>{t1=x;draw()});slider(c2,'t₂',0.1,1.3,0.05,t2,'h',x=>{t2=x;draw()});
+  const o=ro(card('حساب الميل'),[['dd','Δd = d₂ − d₁'],['dt','Δt = t₂ − t₁'],['m','الميل = Δd ÷ Δt'],['v','انطلاق السيارة']]);
+  sum(`<p>النقاط تقع على <b>خط مستقيم يمر بنقطة الأصل</b>، فالمسافة تتغير طردياً مع الزمن <span class="f">d = vt</span>.</p><p><b>ميل الخط = الانطلاق</b>، وهو ثابت أينما اخترتِ النقطتين P₁ و P₂ على الخط.</p>`);
+  function draw(){
+    tb.innerHTML='t (h): '+T.join(' | ')+'<br>d (km): '+T.map(t=>v*t).join(' | ');
+    let h='';for(let t=0;t<=1.4001;t+=0.1)h+=`<line x1="${X(t)}" x2="${X(t)}" y1="40" y2="370" stroke="#12405e" stroke-width="1"/>`;
+    for(let d=0;d<=160;d+=20)h+=`<line x1="70" x2="530" y1="${Y(d)}" y2="${Y(d)}" stroke="#12405e"/><text x="62" y="${Y(d)+5}" fill="#9fd8e0" font-size="13" text-anchor="end" font-family="Inter">${d}</text>`;
+    for(let t=0.2;t<=1.4001;t+=0.2)h+=`<text x="${X(t)}" y="392" fill="#9fd8e0" font-size="13" text-anchor="middle" font-family="Inter">${t.toFixed(1)}</text>`;
+    h+=`<path d="M70 370H540M70 370V30" stroke="#fff" stroke-width="2.5" fill="none"/><text x="540" y="412" fill="#fff" font-size="16" text-anchor="end" ${FT}>t (h)</text><text x="76" y="26" fill="#fff" font-size="16" ${FT}>d (km)</text>`;
+    if(line){const tm=Math.min(1.4,160/v);h+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(tm)}" y2="${Y(v*tm)}" stroke="#2ad4c9" stroke-width="3.5"/>`;
+      const a=Math.min(t1,t2),b=Math.max(t1,t2);h+=`<path d="M${X(a)} ${Y(v*a)}H${X(b)}V${Y(v*b)}" fill="none" stroke="#ecc987" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+      [[t1,'P₁'],[t2,'P₂']].forEach(([t,l])=>{h+=`<circle cx="${X(t)}" cy="${Y(v*t)}" r="8" fill="#ecc987"/><text x="${X(t)-12}" y="${Y(v*t)-12}" fill="#ecc987" font-size="17" ${FT}>${l}</text>`})}
+    T.slice(0,n).forEach(t=>{h+=`<circle cx="${X(t)}" cy="${Y(v*t)}" r="6" fill="#fff"/>`;if(!line)h+=`<path d="M${X(t)} 370V${Y(v*t)}H70" stroke="#ff8fa3" stroke-dasharray="4 4" fill="none"/>`});
+    s.innerHTML=h;
+    if(line){const dd=v*(t2-t1),dt=t2-t1;o.dd.textContent=fx(dd,1)+' km';o.dt.textContent=fx(dt,2)+' h';o.m.textContent=Math.abs(dt)<1e-9?'—':fx(dd/dt,1);o.v.textContent=v+' km/h'}
+    else{o.dd.textContent=o.dt.textContent=o.m.textContent='ارسمي الخط';o.v.textContent='؟'}}
+  draw();}},
+
+/* ---------------- 4. cylinder ---------------- */
+cyl:{t:'مختبر حجم الأسطوانة',s:'V ∝ r²h — ما ثابت التناسب؟',init(){
+  let r=14,h=10,prev=null;const s=svg('0 0 420 420');
+  const c1=card('التحكم');
+  const Rs=slider(c1,'نصف القطر r',1,14,1,r,'cm',x=>{prev=V();r=x;draw()});
+  const Hs=slider(c1,'الارتفاع h',1,20,1,h,'cm',x=>{prev=V();h=x;draw()});
+  btns(c1,[['ضاعفي r',()=>{if(r<=7)Rs.set(r*2)}],['ضاعفي h',()=>{if(h<=10)Hs.set(h*2)}],['مثال الكتاب 1',()=>{Rs.set(14);Hs.set(10)},'alt'],['مثال الكتاب 2',()=>{Rs.set(7);Hs.set(20)},'alt']]);
+  const o=ro(card('القراءات'),[['V','الحجم V'],['rh','r² × h'],['k','k = V ÷ (r²h)'],['x','تغيّر الحجم']]);
+  sum(`<p>الحجم يتغير طردياً مع <span class="f">r²</span> ومع <span class="f">h</span>: مضاعفة <span class="f">r</span> تضرب الحجم في <b>4</b>، ومضاعفة <span class="f">h</span> تضربه في <b>2</b>.</p><p>والنسبة <span class="f">V/(r²h)</span> تبقى دائماً <span class="f">22/7 ≈ 3.14 = π</span>، لذلك <span class="f">V = πr²h</span>.</p>`);
+  function V(){return 22/7*r*r*h}
+  function draw(){const R=r*11,H=h*15,cx=210,by=380,ty=by-H,ry=R*0.28;
+    s.innerHTML=`<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#0e7c8c"/><stop offset=".5" stop-color="#2ad4c9"/><stop offset="1" stop-color="#0b4f74"/></linearGradient></defs>
+    <ellipse cx="${cx}" cy="${by}" rx="${R}" ry="${ry}" fill="#0b4f74"/><rect x="${cx-R}" y="${ty}" width="${2*R}" height="${H}" fill="url(#cg)" opacity=".9"/>
+    <ellipse cx="${cx}" cy="${by}" rx="${R}" ry="${ry}" fill="none" stroke="#bff3ee" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <ellipse cx="${cx}" cy="${ty}" rx="${R}" ry="${ry}" fill="#8ee9e1" stroke="#bff3ee" stroke-width="2"/>
+    <line x1="${cx}" y1="${ty}" x2="${cx+R}" y2="${ty}" stroke="#031827" stroke-width="2.5"/><text x="${cx+R/2}" y="${ty-8}" fill="#031827" font-weight="700" font-size="18" text-anchor="middle" ${FT}>r = ${r}</text>
+    <line x1="${cx+R+18}" y1="${ty}" x2="${cx+R+18}" y2="${by}" stroke="#ecc987" stroke-width="2"/><text x="${cx+R+24}" y="${(ty+by)/2}" fill="#ecc987" font-size="18" ${FT}>h = ${h}</text>`;
+    const v=V();o.V.textContent=fx(v,1)+' cm³';o.rh.textContent=r*r*h;o.k.textContent=fx(v/(r*r*h),4);o.x.textContent=prev?'× '+fx(v/prev,2):'–'}
+  draw();}},
+
+/* ---------------- 5. gas ---------------- */
+gas:{t:'مختبر الغاز في الأسطوانة',s:'قانون شارل وقانون بويل ⇐ pV = nRT',init(){
+  let T=300,p=100,mode='charles',raf=0;const s=svg('0 0 660 420');
+  const c0=card('اختاري التجربة');
+  const mb=btns(c0,[['شارل: ثبّتي الضغط',b=>setM('charles',b),'on'],['بويل: ثبّتي الحرارة',b=>setM('boyle',b)]]);
+  const c1=card('التحكم');
+  const Ts=slider(c1,'درجة الحرارة المطلقة T',150,600,10,T,'K',x=>{T=x;draw()});
+  const Ps=slider(c1,'الضغط p',50,300,10,p,'kPa',x=>{p=x;draw()});
+  const o=ro(card('القراءات (1 mol)'),[['V','الحجم V'],['pV','p × V'],['VT','V ÷ T'],['nR','pV ÷ T = nR']]);
+  sum(`<p><b>شارل:</b> بثبوت الضغط، الحجم يتغير <b>طردياً</b> مع درجة الحرارة المطلقة (خط مستقيم يمر بنقطة الأصل).</p><p><b>بويل:</b> بثبوت درجة الحرارة، الحجم يتغير <b>عكسياً</b> مع الضغط (منحنٍ)، وحاصل <span class="f">pV</span> ثابت.</p><p>وفي الحالتين <span class="f">pV/T = nR = 8.314</span> ⇐ <span class="f">pV = nRT</span>.</p>`);
+  function setM(m,b){mode=m;[...mb.children].forEach(x=>x.classList.toggle('on',x===b));Ts.el.disabled=m==='boyle';Ps.el.disabled=m==='charles';draw()}
+  const Vf=()=>8.314*T/p;
+  const parts=[...Array(36)].map(()=>({x:Math.random(),y:Math.random(),a:Math.random()*6.283}));
+  function draw(){const V=Vf(),top=380-Math.min(V,100)*2.8;
+    const GX=x=>300+x*330,GY=y=>380-y/100*330;let g='';
+    for(let i=0;i<=10;i++)g+=`<line x1="${GX(i/10)}" x2="${GX(i/10)}" y1="50" y2="380" stroke="#0f3a56"/><line x1="300" x2="630" y1="${380-i*33}" y2="${380-i*33}" stroke="#0f3a56"/>`;
+    let curve='',pt;
+    if(mode==='charles'){for(let t=0;t<=600;t+=10){const v=8.314*t/p;if(v>100)break;curve+=(curve?'L':'M')+GX(t/600)+' '+GY(v)}pt=[GX(T/600),GY(Math.min(V,100))];
+      g+=`<text x="630" y="404" fill="#fff" font-size="15" text-anchor="end" ${FT}>T (K) → 600</text>`}
+    else{for(let q=20;q<=300;q+=2){const v=8.314*T/q;if(v>100)continue;curve+=(curve?'L':'M')+GX(q/300)+' '+GY(v)}pt=[GX(p/300),GY(Math.min(V,100))];
+      g+=`<text x="630" y="404" fill="#fff" font-size="15" text-anchor="end" ${FT}>p (kPa) → 300</text>`}
+    const flame=(T-150)/450;
+    s.innerHTML=`${g}<path d="M300 380H635M300 380V40" stroke="#fff" stroke-width="2" fill="none"/><text x="306" y="36" fill="#fff" font-size="15" ${FT}>V (L) ↑ 100</text>
+    <path d="${curve}" fill="none" stroke="${mode==='charles'?'#2ad4c9':'#ff8fa3'}" stroke-width="3"/><circle cx="${pt[0]}" cy="${pt[1]}" r="8" fill="#ecc987"/>
+    <rect x="40" y="70" width="180" height="312" rx="6" fill="none" stroke="#9fc3d6" stroke-width="4"/>
+    <rect x="44" y="${top}" width="172" height="${380-top}" fill="#0e7c8c" opacity="${0.15+0.5*flame}"/>
+    <g id="pp"></g>
+    <rect x="44" y="${top-16}" width="172" height="16" fill="#9fc3d6"/><rect x="122" y="${top-40}" width="16" height="24" fill="#9fc3d6"/>
+    <rect x="${130-p/5}" y="${top-40-p/6}" width="${p/2.5}" height="${p/6}" rx="4" fill="#ecc987"/><text x="130" y="${top-46-p/6}" fill="#ecc987" font-size="14" text-anchor="middle" font-family="Inter">${p} kPa</text>
+    <path d="M${130-20-flame*30} 410 Q130 ${392-flame*40} ${130+20+flame*30} 410Z" fill="#ff8a3d" opacity="${0.3+0.7*flame}"/>`;
+    o.V.textContent=fx(V,1)+' L';o.pV.textContent=fx(p*V,0)+' J';o.VT.textContent=fx(V/T,4);o.nR.textContent=fx(p*V/T,3);
+    s.dataset.top=top}
+  function anim(){const top=+s.dataset.top,g=s.querySelector('#pp');if(g){const sp=0.004*Math.sqrt(T/300),h=380-top;let out='';
+    parts.forEach(q=>{q.x+=Math.cos(q.a)*sp;q.y+=Math.sin(q.a)*sp*180/Math.max(h,30);if(q.x<0||q.x>1){q.a=Math.PI-q.a;q.x=Math.min(1,Math.max(0,q.x))}if(q.y<0||q.y>1){q.a=-q.a;q.y=Math.min(1,Math.max(0,q.y))}
+      out+=`<circle cx="${50+q.x*160}" cy="${top+6+q.y*(h-12)}" r="4.5" fill="#bff3ee"/>`});g.innerHTML=out}
+    raf=requestAnimationFrame(anim)}
+  setM('charles',mb.children[0]);anim();
+  return()=>cancelAnimationFrame(raf)}},
+/* ================= CHAPTER 2 ================= */
+/* ---------------- hooke ---------------- */
+hooke:{t:'مختبر قانون هوك',s:'نابض حلزوني وأثقال متساوية (0.1 N لكل ثقل)',init(){
+  let k=10,n=0,perm=0,rows=[];const LIM=0.6; /* elastic limit (N) */
+  const s=svg('0 0 640 470');
+  const c1=card('النابض');const kb=btns(c1,[['نابض لين (k = 10 N/m)',b=>setK(10,b),'on'],['نابض قاسٍ (k = 25 N/m)',b=>setK(25,b)]]);
+  const c2=card('الأثقال');btns(c2,[['علّقي ثقلاً ⬇',()=>{n++;draw()}],['أنزلي ثقلاً ⬆',()=>{if(n>0)n--;draw()}],['سجّلي القراءة',()=>{const F=+(n*0.1).toFixed(1);if(!rows.some(r=>r[0]===F))rows.push([F,stretch()]);rows.sort((a,b)=>a[0]-b[0]);draw()}],['من جديد',()=>{n=0;perm=0;rows=[];draw()},'alt']]);
+  const o=ro(card('القراءات'),[['F','قوة الشد F'],['x','الاستطالة ΔL'],['k','F ÷ ΔL'],['st','الحالة']]);
+  const tc=card('جدول القراءات','<div class="list"></div>');const list=tc.querySelector('.list');
+  sum(`<p>ضمن حدود المرونة تتناسب الاستطالة طردياً مع القوة <span class="f">F = kΔL</span>، والخط البياني مستقيم <b>ميله k</b>.</p><p>النابض القاسي له k أكبر فيستطيل أقل للقوة نفسها. وإذا تجاوزتِ <b>حد المرونة</b> (أكثر من 6 أثقال) ثم أنزلتِ الأثقال، يبقى في النابض <b>تشوه دائمي</b>.</p>`);
+  function setK(v,b){k=v;n=0;perm=0;rows=[];[...kb.children].forEach(x=>x.classList.toggle('on',x===b));draw()}
+  function stretch(){const F=n*0.1;let x=F/k;if(F>LIM){x=LIM/k+(F-LIM)/k*2.6}return x+perm}
+  function draw(){const F=n*0.1;if(F>LIM+1e-9){const p=(F-LIM)/k*1.6;if(p>perm)perm=p}
+    const x=stretch(),PX=20,px=x*100*PX;
+    const top=40,L0=70,coils=12,len=L0+px;let path=`M150 ${top} L150 ${top+10}`;
+    for(let i=0;i<coils;i++){const y0=top+10+i*len/coils;path+=` L170 ${y0+len/coils/4} L130 ${y0+len*3/coils/4} L150 ${y0+len/coils}`}
+    const by=top+10+len;let h=`<rect x="90" y="${top-14}" width="120" height="14" rx="3" fill="#9fc3d6"/><path d="${path} L150 ${by+8}" fill="none" stroke="${F>LIM?'#ff8fa3':'#bff3ee'}" stroke-width="3"/>`;
+    for(let i=0;i<n;i++)h+=`<rect x="130" y="${by+8+i*11}" width="40" height="9" rx="2" fill="#ecc987"/>`;
+    const r0=top+10+L0;h+=`<rect x="236" y="${r0-10}" width="40" height="${12*PX+20}" fill="#f3e2b3"/>`;for(let c=0;c<=24;c++){const y=r0+c*PX/2;h+=`<line x1="236" x2="${c%2?246:256}" y1="${y}" y2="${y}" stroke="#3b2a12"/>`;if(c%2===0)h+=`<text x="260" y="${y+4}" font-size="10" fill="#3b2a12" font-family="Inter">${c/2}</text>`}
+    h+=`<line x1="150" x2="236" y1="${by}" y2="${by}" stroke="#ff6b6b" stroke-dasharray="4 3"/><line x1="150" x2="236" y1="${r0}" y2="${r0}" stroke="#2ad4c9" stroke-dasharray="4 3"/><text x="238" y="${r0-14}" font-size="11" fill="#9fd8e0" font-family="Inter">ΔL (cm)</text>`;
+    const GX=v=>330+v/10*290,GY=v=>420-v/1*370;h+=`<path d="M330 420H630M330 420V40" stroke="#fff" stroke-width="2" fill="none"/>`;
+    for(let v=0.2;v<=1.0001;v+=0.2)h+=`<line x1="330" x2="630" y1="${GY(v)}" y2="${GY(v)}" stroke="#0f3a56"/><text x="324" y="${GY(v)+4}" fill="#9fd8e0" font-size="11" text-anchor="end" font-family="Inter">${v.toFixed(1)}</text>`;
+    for(let v=2;v<=10;v+=2)h+=`<line x1="${GX(v)}" x2="${GX(v)}" y1="40" y2="420" stroke="#0f3a56"/><text x="${GX(v)}" y="436" fill="#9fd8e0" font-size="11" text-anchor="middle" font-family="Inter">${v}</text>`;
+    h+=`<text x="630" y="458" fill="#fff" font-size="14" text-anchor="end" ${FT}>ΔL (cm)</text><text x="336" y="34" fill="#fff" font-size="14" ${FT}>F (N)</text>`;
+    if(rows.length>1){const Fe=Math.min(1,k*0.10);h+=`<line x1="${GX(0)}" y1="${GY(0)}" x2="${GX(Fe/k*100)}" y2="${GY(Fe)}" stroke="#2ad4c9" stroke-width="2" stroke-dasharray="6 4"/>`}
+    rows.forEach(r=>{h+=`<circle cx="${GX(Math.min(10,r[1]*100))}" cy="${GY(r[0])}" r="6" fill="${r[0]>LIM+1e-9?'#ff8fa3':'#ecc987'}"/>`});
+    s.innerHTML=h;
+    o.F.textContent=F.toFixed(1)+' N';o.x.textContent=(x*100).toFixed(2)+' cm';o.k.textContent=x>0&&F>0?(F/x).toFixed(1)+' N/m':'–';
+    o.st.textContent=F>LIM?'تجاوز حد المرونة!':(perm>0?'تشوه دائمي':'ضمن حد المرونة');o.st.style.color=F>LIM||perm>0?'#ff8fa3':'#86efac';
+    list.innerHTML=rows.map(r=>'<span>'+r[0].toFixed(1)+' N → '+(r[1]*100).toFixed(2)+' cm</span>').join('')||'<span>سجّلي قراءة بعد كل ثقل</span>'}
+  draw();}},
+
+/* ---------------- stress types ---------------- */
+stress:{t:'مختبر أنواع الإجهاد والمطاوعة',s:'شد · كبس · قص · انضغاط حجمي',init(){
+  let mode='t',F=50;const s=svg('0 0 560 400');
+  const c0=card('نوع الإجهاد');const mb=btns(c0,[['شد',b=>setM('t',b),'on'],['كبس',b=>setM('c',b)],['قص',b=>setM('s',b)],['انضغاط حجمي',b=>setM('v',b)]]);
+  const c1=card('القوة');slider(c1,'مقدار القوة',0,100,1,F,'%',v=>{F=v;draw()});
+  const o=ro(card('ماذا يحدث؟'),[['st','الإجهاد'],['sn','المطاوعة'],['ch','ما الذي يتغير؟'],['fx','العلاقة']]);
+  sum(`<p><b>الشد والكبس</b> إجهاد طولي يغيّر <b>الطول</b> (استطالة أو انضغاط) ومطاوعته <span class="f">ΔL/L₀</span>.</p><p><b>القص</b> بقوة مماسية يغيّر <b>الشكل دون الحجم</b>، ومطاوعته الزاوية <span class="f">θ</span>.</p><p><b>الانضغاط من كل الجهات</b> يقلل <b>الحجم مع ثبوت الشكل</b>، ومطاوعته <span class="f">ΔV/V₀</span>.</p>`);
+  function setM(m,b){mode=m;[...mb.children].forEach(x=>x.classList.toggle('on',x===b));draw()}
+  const arrow=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),L=12;return `<path d="M${x1} ${y1}L${x2} ${y2}M${x2} ${y2}L${x2-L*Math.cos(a-0.45)} ${y2-L*Math.sin(a-0.45)}M${x2} ${y2}L${x2-L*Math.cos(a+0.45)} ${y2-L*Math.sin(a+0.45)}" stroke="#ff6b6b" stroke-width="4" fill="none"/>`};
+  function draw(){const f=F/100,cx=280,cy=210,W=200,H=120;let h=`<rect x="${cx-W/2}" y="${cy-H/2}" width="${W}" height="${H}" fill="none" stroke="#2ad4c9" stroke-dasharray="6 5"/>`;
+    if(mode==='t'){const d=f*60;h+=`<rect x="${cx-W/2-d}" y="${cy-H/2+f*8}" width="${W+2*d}" height="${H-f*16}" rx="4" fill="#0e7c8c" opacity=".75"/>`+arrow(cx-W/2-d,cy,cx-W/2-d-70,cy)+arrow(cx+W/2+d,cy,cx+W/2+d+70,cy);
+      o.st.textContent='شد';o.sn.textContent='ΔL/L₀ = '+(2*d/W).toFixed(2);o.ch.textContent='الطول يزداد';o.fx.textContent='F/A'}
+    if(mode==='c'){const d=f*45;h+=`<rect x="${cx-W/2+d}" y="${cy-H/2-f*8}" width="${W-2*d}" height="${H+f*16}" rx="4" fill="#0e7c8c" opacity=".75"/>`+arrow(cx-W/2+d-80,cy,cx-W/2+d-4,cy)+arrow(cx+W/2-d+80,cy,cx+W/2-d+4,cy);
+      o.st.textContent='كبس';o.sn.textContent='ΔL/L₀ = −'+(2*d/W).toFixed(2);o.ch.textContent='الطول يقل';o.fx.textContent='F/A'}
+    if(mode==='s'){const d=f*70;h+=`<rect x="60" y="${cy+H/2}" width="440" height="14" fill="#8a6a4a"/><path d="M${cx-W/2} ${cy+H/2} L${cx-W/2+d} ${cy-H/2} L${cx+W/2+d} ${cy-H/2} L${cx+W/2} ${cy+H/2}Z" fill="#0e7c8c" opacity=".75"/>`+arrow(cx-W/2+d,cy-H/2-20,cx+W/2+d,cy-H/2-20);
+      const th=Math.atan(d/H)*180/Math.PI;h+=`<path d="M${cx-W/2} ${cy+H/2}L${cx-W/2} ${cy-H/2}" stroke="#fff" stroke-dasharray="4 4"/><text x="${cx-W/2+6}" y="${cy+10}" fill="#ecc987" font-size="22" ${FT}>θ</text>`;
+      o.st.textContent='قص';o.sn.textContent='θ = '+th.toFixed(1)+'°';o.ch.textContent='الشكل فقط';o.fx.textContent='F∥/A'}
+    if(mode==='v'){const sc=1-f*0.3,w=150*sc;h=`<rect x="${cx-75}" y="${cy-75}" width="150" height="150" fill="none" stroke="#2ad4c9" stroke-dasharray="6 5"/><rect x="${cx-w/2}" y="${cy-w/2}" width="${w}" height="${w}" rx="4" fill="#0e7c8c" opacity=".75"/>`+arrow(cx,cy-w/2-80,cx,cy-w/2-4)+arrow(cx,cy+w/2+80,cx,cy+w/2+4)+arrow(cx-w/2-80,cy,cx-w/2-4,cy)+arrow(cx+w/2+80,cy,cx+w/2+4,cy);
+      o.st.textContent='ضغط من كل الجهات';o.sn.textContent='ΔV/V₀ = −'+(1-sc**3).toFixed(2);o.ch.textContent='الحجم فقط';o.fx.textContent='F/A'}
+    s.innerHTML=h}
+  draw();}},
+
+/* ---------------- young / tensile test ---------------- */
+young:{t:'مختبر شد السلك ومعامل يونك',s:'Y = (F/A) / (ΔL/L₀)',init(){
+  const MAT={'فولاذ':[200e9,250e6,500e6],'نحاس':[120e9,150e6,300e6],'ألمنيوم':[70e9,95e6,180e6],'رصاص':[16e9,12e6,20e6]};
+  let m='فولاذ',L=2,d=1,Fv=0,perm=0,broke=false;const s=svg('0 0 620 420');
+  const c0=card('المادة');const mb=btns(c0,Object.keys(MAT).map((k,i)=>[k,b=>{m=k;Fv=0;perm=0;broke=false;[...mb.children].forEach(x=>x.classList.toggle('on',x===b));Fs.set(0)},i?'':'on']));
+  const c1=card('السلك');slider(c1,'الطول L₀',1,4,0.5,L,'m',v=>{L=v;perm=0;broke=false;draw()});slider(c1,'القطر d',0.5,2,0.1,d,'mm',v=>{d=v;perm=0;broke=false;draw()});
+  const c2=card('قوة الشد');const Fs=slider(c2,'القوة F (% من قوة الانقطاع)',0,105,1,0,'%',v=>{Fv=v;draw()});
+  btns(c2,[['أزيلي القوة',()=>Fs.set(0)],['سلك جديد',()=>{perm=0;broke=false;Fs.set(0)},'alt']]);
+  const o=ro(card('القراءات'),[['F','القوة F'],['st','الإجهاد F/A'],['dl','الاستطالة ΔL'],['Y','الإجهاد ÷ المطاوعة']]);
+  sum(`<p>في <b>الجزء المستقيم</b> (تشوه مرن) يكون الإجهاد ÷ المطاوعة ثابتاً = <b>معامل يونك</b> للمادة، ولا يتغير بتغيير طول السلك أو قطره.</p><p>بعد <b>حد المرونة</b> يتسطح المنحني ويبقى تشوه <b>دائمي</b> بعد إزالة القوة، وعند أعظم إجهاد <b>ينقطع</b> السلك.</p>`);
+  function draw(){const [Y,el,uts]=MAT[m],A=Math.PI*(d*1e-3/2)**2,Fb=uts*A,F=Fv/100*Fb,st=F/A;
+    const e1=el/Y,curve=sg=>sg<=el?sg/Y:e1+(sg-el)/(uts-el)*e1*12;
+    if(Fv>=100)broke=true;
+    let strain=perm+st/Y;if(st>el&&curve(st)>strain){strain=curve(st);perm=strain-st/Y}
+    const dl=strain*L;
+    const GX=e=>60+e/(e1*14)*520,GY=sg=>370-sg/uts*300;
+    let h=`<path d="M60 370H590M60 370V40" stroke="#fff" stroke-width="2" fill="none"/><text x="590" y="394" fill="#fff" font-size="14" text-anchor="end" ${FT}>strain ΔL/L₀</text><text x="66" y="34" fill="#fff" font-size="14" ${FT}>stress F/A</text>`;
+    let cur='';for(let i=0;i<=100;i++){const sg=uts*i/100;const e=sg<=el?sg/Y:e1+(sg-el)/(uts-el)*e1*12;cur+=(i?'L':'M')+GX(e)+' '+GY(sg)}
+    h+=`<path d="${cur}" fill="none" stroke="#12577a" stroke-width="3"/><path d="M${GX(0)} ${GY(0)}L${GX(e1)} ${GY(el)}" stroke="#2ad4c9" stroke-width="4"/><circle cx="${GX(e1)}" cy="${GY(el)}" r="6" fill="#ecc987"/><text x="${GX(e1)+10}" y="${GY(el)+18}" fill="#ecc987" font-size="13" direction="rtl" text-anchor="start">حد المرونة</text>`;
+    if(perm>0)h+=`<circle cx="${GX(perm)}" cy="${GY(0)}" r="6" fill="#ff8fa3"/><text x="${GX(perm)}" y="${GY(0)-12}" fill="#ff8fa3" font-size="12" text-anchor="middle" direction="rtl">تشوه دائمي</text>`;
+    if(!broke)h+=`<circle cx="${GX(strain)}" cy="${GY(st)}" r="9" fill="#fff" stroke="#ff6b6b" stroke-width="3"/>`;
+    /* wire picture */
+    const wl=120+Math.min(dl*1000*20,140);h+=`<rect x="520" y="50" width="60" height="10" fill="#9fc3d6"/><line x1="550" y1="60" x2="550" y2="${broke?60+wl*0.55:60+wl}" stroke="#ecc987" stroke-width="${2+d*2}"/>`;
+    if(broke)h+=`<line x1="550" y1="${60+wl*0.62}" x2="550" y2="${60+wl}" stroke="#ecc987" stroke-width="${2+d*2}"/><text x="550" y="${80+wl}" fill="#ff6b6b" font-size="16" text-anchor="middle" direction="rtl">انقطع!</text>`;
+    else h+=`<rect x="535" y="${60+wl}" width="30" height="24" rx="3" fill="#0e7c8c"/>`;
+    s.innerHTML=h;
+    o.F.textContent=F.toFixed(0)+' N';o.st.textContent=(st/1e6).toFixed(0)+' × 10⁶ N/m²';o.dl.textContent=broke?'انقطع':(dl*1000).toFixed(2)+' mm';
+    o.Y.textContent=broke?'–':st>0&&st<=el+1?(Y/1e9).toFixed(0)+' × 10⁹ N/m²':(st>el?'خارج حد المرونة':'–')}
+  draw();}},
+
+/* ---------------- hardness ---------------- */
+hard:{t:'مختبر الصلادة: من يخدش من؟',s:'جدول الصلادة التصاعدي من 1 إلى 10',init(){
+  const M=['التلك','الجبس','الكلسايت','الفلورايت','الأباتايت','الفلسبار','الكوارتز','التوباز','الياقوت','الماس'];let a=9,b=6,res='';
+  const s=svg('0 0 600 400');
+  const c1=card('اختاري مادتين');
+  const mk=(lbl,init,cb)=>{const l=$('label',{},lbl);const sel=$('select',{style:'width:100%;height:44px;border-radius:12px;border:0;color:#031827;background:#eaf6fb;font:700 16px Inter,"IBM Plex Sans Arabic";margin-top:4px;padding:0 10px'});M.forEach((x,i)=>sel.append(new Option((i+1)+' · '+x,i)));sel.value=init;sel.onchange=()=>{cb(+sel.value);res='';draw()};l.append(sel);c1.append(l)};
+  mk('المادة التي نخدش بها',a,v=>a=v);mk('المادة التي نحاول خدشها',b,v=>b=v);
+  btns(c1,[['اخدشي!',()=>{res=a>b?'yes':(a===b?'eq':'no');draw()}]]);
+  const o=ro(card('النتيجة'),[['r','هل حدث خدش؟'],['w','السبب']]);
+  sum(`<p>كل مادة في الجدول <b>تخدش المواد الأقل منها صلادة</b>، و<b>تُخدش بالمواد الأعلى منها</b>.</p><p>الماس (10) أصلد المواد فيخدش كل ما في الجدول، والتلك (1) أقلها صلادة.</p>`);
+  function draw(){let h='';M.forEach((x,i)=>{const y=370-i*34,on=i===a||i===b;h+=`<rect x="40" y="${y-26}" width="${60+i*22}" height="28" rx="6" fill="${i===a?'#ecc987':i===b?'#2ad4c9':'#0f3a56'}"/><text x="48" y="${y-7}" fill="${on?'#031827':'#cfe9ef'}" font-size="14" font-family="Inter" font-weight="700">${i+1}</text><text x="${110+i*22}" y="${y-7}" fill="#cfe9ef" font-size="14" direction="rtl" text-anchor="end">${x}</text>`});
+    h+=`<g transform="translate(420 180)"><rect x="-90" y="20" width="180" height="70" rx="8" fill="#2ad4c9" opacity=".8"/><text x="0" y="62" fill="#031827" font-size="16" text-anchor="middle" direction="rtl">${M[b]}</text>`;
+    if(res==='yes')h+=`<path d="M-60 40 L60 70" stroke="#031827" stroke-width="4"/><path d="M-55 50 L55 78" stroke="#031827" stroke-width="2" opacity=".6"/>`;
+    h+=`<path d="M${res?40:-20} ${res?-10:-60} L${res?70:20} ${res?30:-20}" stroke="#ecc987" stroke-width="14" stroke-linecap="round"/><text x="${res?70:20}" y="${res?-20:-70}" fill="#ecc987" font-size="15" text-anchor="middle" direction="rtl">${M[a]}</text>`;
+    if(res==='no')h+=`<text x="0" y="120" fill="#ff8fa3" font-size="16" text-anchor="middle" direction="rtl">لم يحدث خدش</text>`;
+    if(res==='yes')h+=`<text x="0" y="120" fill="#86efac" font-size="16" text-anchor="middle" direction="rtl">حدث خدش!</text>`;
+    h+='</g>';s.innerHTML=h;
+    o.r.textContent=res==='yes'?'نعم':res==='no'?'لا':res==='eq'?'بالكاد':'–';
+    o.w.textContent=res?((a+1)+' مقابل '+(b+1)):'–'}
+  draw();}},
+
+/* ================= CHAPTER 3 ================= */
+/* ---------------- pressure vs depth ---------------- */
+depth:{t:'مختبر الضغط والعمق',s:'P = P₀ + ρgh — والضغط يؤثر في جميع الاتجاهات',init(){
+  const FL={w:['ماء',1000,'#5fb4dc'],o:['زيت',800,'#e3b341'],s:['ماء مالح',1030,'#3d8fc0'],m:['زئبق',13600,'#9aa7b6']};
+  let fl='w',h=4,open=true;const P0=101300,g=9.8,HMAX=10;
+  const s=svg('0 0 640 440');
+  const c1=card('السائل');const fb=btns(c1,Object.keys(FL).map((k,i)=>[FL[k][0],b=>{fl=k;[...fb.children].forEach(x=>x.classList.toggle('on',x===b));draw()},i?'':'on']));
+  const c2=card('العمق والوعاء');slider(c2,'عمق المجس h',0,HMAX,0.1,h,'m',v=>{h=v;draw()});
+  btns(c2,[['وعاء مفتوح (P₀ على السطح)',b=>{open=!open;b.classList.toggle('on',open);b.textContent=open?'وعاء مفتوح (P₀ على السطح)':'بدون الضغط الجوي';draw()},'on']]);
+  const o=ro(card('القراءات'),[['ph','ضغط السائل ρgh'],['p0','الضغط الجوي P₀'],['p','الضغط الكلي P'],['r','P ÷ P₀']]);
+  sum(`<p>ضغط السائل يزداد <b>طردياً مع العمق</b> ومع <b>كثافة السائل</b> فقط <span class="f">(P = ρgh)</span>، والأسهم في كل الاتجاهات متساوية: الضغط عند نقطة واحد في <b>جميع الاتجاهات</b>.</p><p>في الوعاء المفتوح نضيف الضغط الجوي: <span class="f">P = P₀ + ρgh</span>. في الماء يزداد الضغط بمقدار ضغط جوي واحد تقريباً كل <b>10 m</b>، وفي الزئبق كل <b>76 cm</b> فقط!</p>`);
+  function draw(){const [nm,rho,col]=FL[fl];const ph=rho*g*h,P=(open?P0:0)+ph;
+    const X0=60,W=300,Y0=60,H=340,Y=v=>Y0+v/HMAX*H;
+    let x=`<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${col}" opacity=".55"/><path d="M${X0} ${Y0-30}V${Y0+H}H${X0+W}V${Y0-30}" fill="none" stroke="#cfe9ef" stroke-width="4"/>`;
+    for(let v=0;v<=HMAX;v+=2)x+=`<line x1="${X0-12}" x2="${X0}" y1="${Y(v)}" y2="${Y(v)}" stroke="#cfe9ef"/><text x="${X0-16}" y="${Y(v)+5}" fill="#9fd8e0" font-size="13" text-anchor="end" font-family="Inter">${v} m</text>`;
+    if(open)for(let k=0;k<5;k++){const xx=X0+30+k*60;x+=`<path d="M${xx} 6V${Y0-6}" stroke="#94a3b8" stroke-width="2"/><path d="M${xx} ${Y0-2}l-5-9h10z" fill="#94a3b8"/>`}
+    if(open)x+=`<text x="${X0+W+10}" y="30" fill="#94a3b8" font-size="16" ${FT}>P₀</text>`;
+    const cx=X0+W/2,cy=Y(h),L=14+Math.min(60,P/P0*14);
+    [[0,-1],[0,1],[1,0],[-1,0],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]].forEach(([a,b])=>{const x1=cx+a*(L+14),y1=cy+b*(L+14),x2=cx+a*14,y2=cy+b*14,an=Math.atan2(y2-y1,x2-x1);x+=`<path d="M${x1} ${y1}L${x2} ${y2}M${x2} ${y2}L${x2-9*Math.cos(an-.5)} ${y2-9*Math.sin(an-.5)}M${x2} ${y2}L${x2-9*Math.cos(an+.5)} ${y2-9*Math.sin(an+.5)}" stroke="#ff6b6b" stroke-width="3" fill="none"/>`});
+    x+=`<circle cx="${cx}" cy="${cy}" r="10" fill="#ecc987" stroke="#031827" stroke-width="2"/><path d="M${cx} ${Y0-30}V${cy-10}" stroke="#ecc987" stroke-width="2" stroke-dasharray="4 3"/>`;
+    x+=`<path d="M${X0+W+14} ${Y0}V${cy}" stroke="#2ad4c9" stroke-width="2"/><text x="${X0+W+20}" y="${(Y0+cy)/2+5}" fill="#2ad4c9" font-size="18" ${FT}>h</text>`;
+    const GX=420,GW=200,GY=Y0+H,PM=FL[fl][1]*g*HMAX+P0;const gx=v=>GX+v/HMAX*GW,gy=p=>GY-p/PM*H;
+    x+=`<path d="M${GX} ${Y0}V${GY}H${GX+GW}" stroke="#fff" fill="none" stroke-width="2"/><text x="${GX+GW}" y="${GY+22}" fill="#fff" font-size="15" text-anchor="end" ${FT}>h (m)</text><text x="${GX+4}" y="${Y0-8}" fill="#fff" font-size="15" ${FT}>P</text>`;
+    x+=`<line x1="${gx(0)}" y1="${gy(open?P0:0)}" x2="${gx(HMAX)}" y2="${gy((open?P0:0)+rho*g*HMAX)}" stroke="${col}" stroke-width="3"/><circle cx="${gx(h)}" cy="${gy(P)}" r="7" fill="#ecc987"/>`;
+    x+=`<text x="${GX+GW/2}" y="${GY+44}" fill="#9fd8e0" font-size="13" text-anchor="middle" direction="rtl">${nm}: خط مستقيم ميله ρg</text>`;
+    s.innerHTML=x;
+    const f=v=>v>=1e5?(v/1e5).toFixed(3)+' × 10⁵ Pa':Math.round(v)+' Pa';
+    o.ph.textContent=f(ph);o.p0.textContent=open?f(P0):'0';o.p.textContent=f(P);o.r.textContent=open?(P/P0).toFixed(2):'–'}
+  draw();}},
+
+/* ---------------- hydraulic lift ---------------- */
+hydro:{t:'مختبر الرافعة الزيتية',s:'مبدأ باسكال: F₁/A₁ = F₂/A₂',init(){
+  let A1=15,A2=2000,F1=100,m=3000,y=0,raf=0;const g=10;
+  const s=svg('0 0 640 420');
+  const c1=card('المكبسان');slider(c1,'مساحة المكبس الصغير A₁',5,60,1,A1,'cm²',v=>{A1=v;draw()});slider(c1,'مساحة المكبس الكبير A₂',500,3000,50,A2,'cm²',v=>{A2=v;draw()});
+  const c2=card('القوة والحمل');slider(c2,'القوة على المكبس الصغير F₁',0,400,5,F1,'N',v=>{F1=v;draw()});
+  const mb=btns(c2,[['سيارة 3000 kg',b=>setM(3000,b),'on'],['سيارة صغيرة 1200 kg',b=>setM(1200,b)],['شاحنة 8000 kg',b=>setM(8000,b)]]);
+  btns(c2,[['أنزلي الحمل',()=>{y=0;draw()},'alt']]);
+  const o=ro(card('القراءات'),[['p','الضغط في الزيت'],['r','النسبة A₂ ÷ A₁'],['f2','القوة الرافعة F₂'],['w','وزن الحمل mg'],['need','F₁ اللازمة'],['st','الحالة']]);
+  sum(`<p>الضغط <span class="f">F₁/A₁</span> ينتقل بالتساوي خلال الزيت المحصور (باسكال)، فيؤثر في المكبس الكبير بقوة <span class="f">F₂ = F₁ × A₂/A₁</span>.</p><p>كلما زادت النسبة <span class="f">A₂/A₁</span> زادت القوة الرافعة. لكن لا شيء مجاناً: المكبس الصغير يجب أن ينزل مسافة <b>أكبر بالنسبة نفسها</b> ليرتفع الكبير قليلاً.</p>`);
+  function setM(v,b){m=v;y=0;[...mb.children].forEach(x=>x.classList.toggle('on',x===b));draw()}
+  function tick(){const F2=F1*A2/A1;if(F2>=m*g&&y<60){y=Math.min(60,y+0.6);draw();}raf=requestAnimationFrame(tick)}
+  function draw(){const F2=F1*A2/A1,W=m*g,ok=F2>=W;
+    const w1=Math.max(16,Math.sqrt(A1)*5),w2=Math.max(80,Math.sqrt(A2)*5.2);const x1=110,x2=420;
+    const d1=Math.min(150,y*A2/A1/40);const top1=150+d1,top2=210-y;
+    let h=`<path d="M${x1-w1/2} 60V360H${x2+w2/2}V60" fill="none" stroke="#cfe9ef" stroke-width="0"/>`;
+    h+=`<rect x="${x1-w1/2}" y="${top1}" width="${w1}" height="${360-top1}" fill="#e3b341"/><rect x="${x2-w2/2}" y="${top2}" width="${w2}" height="${360-top2}" fill="#e3b341"/><rect x="${x1}" y="330" width="${x2-x1}" height="30" fill="#e3b341"/>`;
+    h+=`<path d="M${x1-w1/2} 70V360H${x2+w2/2}V120M${x1+w1/2} 70V330H${x2-w2/2}V120" fill="none" stroke="#cfe9ef" stroke-width="3"/>`;
+    h+=`<rect x="${x1-w1/2-2}" y="${top1-12}" width="${w1+4}" height="12" fill="#64748b"/><rect x="${x2-w2/2-4}" y="${top2-14}" width="${w2+8}" height="14" fill="#64748b"/>`;
+    const cy=top2-14;h+=`<g transform="translate(${x2} ${cy})"><rect x="-70" y="-34" width="140" height="22" rx="8" fill="${m>5000?'#b45309':'#dc2626'}"/><path d="M-45 -34L-30 -56H30L45 -34Z" fill="${m>5000?'#b45309':'#dc2626'}"/><rect x="-24" y="-52" width="22" height="14" fill="#bfe3f2"/><rect x="4" y="-52" width="22" height="14" fill="#bfe3f2"/><circle cx="-42" cy="-10" r="10" fill="#1e293b"/><circle cx="42" cy="-10" r="10" fill="#1e293b"/></g>`;
+    const L=Math.min(90,10+F1/5);h+=`<path d="M${x1} ${top1-14-L}V${top1-16}" stroke="#ff6b6b" stroke-width="5"/><path d="M${x1} ${top1-12}l-8-12h16z" fill="#ff6b6b"/><text x="${x1+14}" y="${top1-24-L/2}" fill="#ff6b6b" font-size="18" ${FT}>F₁</text>`;
+    h+=`<text x="${x1}" y="392" fill="#9fd8e0" font-size="16" text-anchor="middle" ${FT}>A₁</text><text x="${x2}" y="392" fill="#9fd8e0" font-size="16" text-anchor="middle" ${FT}>A₂</text><text x="${(x1+x2)/2}" y="352" fill="#7c5a12" font-size="14" text-anchor="middle" direction="rtl">زيت</text>`;
+    h+=`<text x="320" y="36" fill="${ok?'#86efac':'#ff8fa3'}" font-size="18" text-anchor="middle" direction="rtl">${ok?(y>=60?'تم رفع الحمل ✔':'الحمل يرتفع...'):'القوة غير كافية'}</text>`;
+    s.innerHTML=h;
+    o.p.textContent=Math.round(F1/(A1*1e-4)).toLocaleString('en')+' Pa';o.r.textContent=(A2/A1).toFixed(1);o.f2.textContent=Math.round(F2).toLocaleString('en')+' N';o.w.textContent=W.toLocaleString('en')+' N';
+    o.need.textContent=(W*A1/A2).toFixed(1)+' N';o.st.textContent=ok?'ترتفع':'لا ترتفع';o.st.style.color=ok?'#86efac':'#ff8fa3'}
+  draw();tick();return()=>cancelAnimationFrame(raf)}},
+
+/* ---------------- Archimedes ---------------- */
+archi:{t:'مختبر مبدأ أرخميدس',s:'الوزن في الهواء − الوزن في السائل = وزن السائل المزاح',init(){
+  const MAT={wd:['خشب',600,'#a16207'],ic:['جليد',920,'#bae6fd'],al:['ألمنيوم',2700,'#cbd5e1'],fe:['حديد',7860,'#64748b']};
+  const LQ={w:['ماء',1000,'#5fb4dc'],s:['ماء مالح',1030,'#3d8fc0'],o:['زيت',800,'#e3b341'],m:['زئبق',13600,'#9aa7b6']};
+  let mt='al',lq='w',V=500,f=0;const g=10;
+  const s=svg('0 0 640 460');
+  const c1=card('مادة الجسم');const mb=btns(c1,Object.keys(MAT).map(k=>[MAT[k][0],b=>{mt=k;[...mb.children].forEach(x=>x.classList.toggle('on',x===b));draw()},k===mt?'on':'']));
+  const c2=card('السائل');const lb=btns(c2,Object.keys(LQ).map(k=>[LQ[k][0],b=>{lq=k;[...lb.children].forEach(x=>x.classList.toggle('on',x===b));draw()},k===lq?'on':'']));
+  const c3=card('التجربة');slider(c3,'حجم الجسم V',100,1000,50,V,'cm³',v=>{V=v;draw()});const D=slider(c3,'أنزلي الجسم في السائل',0,100,1,0,'%',v=>{f=v/100;draw()});
+  const o=ro(card('القراءات'),[['wa','الوزن في الهواء'],['fb','قوة الطفو F_B'],['ws','قراءة الميزان'],['vs','الحجم المغمور'],['st','الحالة']]);
+  sum(`<p>كلما غمرتِ جزءاً أكبر من الجسم زادت <b>قوة الطفو</b> وقلّت قراءة الميزان بالمقدار نفسه: <span class="f">F_B = ρ g V<sub>sub</sub></span>.</p><p>إذا كانت كثافة الجسم <b>أقل</b> من كثافة السائل يطفو ويرتخي الخيط (الميزان يقرأ صفراً) ويغمر منه جزء نسبته <span class="f">ρ<sub>body</sub>/ρ<sub>liquid</sub></span> فقط. جرّبي الحديد في الزئبق!</p>`);
+  function draw(){const [mn,rb,mc]=MAT[mt],[ln,rl,lc]=LQ[lq];const Vm=V*1e-6,W=rb*Vm*g;
+    const side=Math.cbrt(V)*9.5,flo=rb<rl,fr=flo?rb/rl:1;
+    const LY=250;let sub=Math.min(f,1),slack=false;
+    let bottom=LY-side*0.15+f*(side*1.15);// target bottom of block
+    let s_frac=Math.max(0,Math.min(1,(bottom-LY)/side));
+    if(flo&&s_frac>fr){s_frac=fr;slack=true;bottom=LY+fr*side}
+    const FB=rl*g*Vm*s_frac,reading=Math.max(0,W-FB);
+    const bx=320-side/2,by=bottom-side;
+    let h=`<path d="M170 150V440H470V150" fill="none" stroke="#cfe9ef" stroke-width="4"/><rect x="172" y="${LY}" width="296" height="188" fill="${lc}" opacity=".55"/><line x1="172" x2="468" y1="${LY}" y2="${LY}" stroke="${lc}" stroke-width="3"/>`;
+    const sy=20,sh=70;h+=`<rect x="300" y="${sy}" width="40" height="${sh}" rx="8" fill="#e2e8f0"/>`;
+    const maxN=Math.max(10,Math.ceil(7860*1e-3*g));const pr=Math.min(1,reading/maxN);
+    for(let i=0;i<=10;i++)h+=`<line x1="302" x2="${i%5?310:316}" y1="${sy+8+i*5.4}" y2="${sy+8+i*5.4}" stroke="#334155"/>`;
+    h+=`<rect x="314" y="${sy+6+pr*54}" width="22" height="5" fill="#dc2626"/><text x="350" y="${sy+40}" fill="#ecc987" font-size="16" font-family="Inter" font-weight="700">${reading.toFixed(2)} N</text>`;
+    h+=`<path d="M320 ${sy+sh}${slack?` Q340 ${(sy+sh+by)/2} 320 ${by}`:`V${by}`}" stroke="#cfe9ef" stroke-width="2" fill="none" ${slack?'stroke-dasharray="5 4"':''}/>`;
+    h+=`<rect x="${bx}" y="${by}" width="${side}" height="${side}" fill="${mc}" stroke="#031827" stroke-width="2"/>`;
+    const mgL=Math.min(120,12+W*6),fbL=Math.min(120,12+FB*6);
+    h+=`<path d="M${bx+side+18} ${by+side/2}v${mgL}" stroke="#ff6b6b" stroke-width="4"/><path d="M${bx+side+18} ${by+side/2+mgL+8}l-6-10h12z" fill="#ff6b6b"/><text x="${bx+side+28}" y="${by+side/2+mgL/2+10}" fill="#ff6b6b" font-size="16" ${FT}>mg</text>`;
+    if(FB>0.001)h+=`<path d="M${bx-18} ${by+side/2}v${-fbL}" stroke="#86efac" stroke-width="4"/><path d="M${bx-18} ${by+side/2-fbL-8}l-6 10h12z" fill="#86efac"/><text x="${bx-28}" y="${by+side/2-fbL/2}" fill="#86efac" font-size="16" text-anchor="end" ${FT}>F<tspan font-size="11" dy="4">B</tspan></text>`;
+    h+=`<text x="320" y="458" fill="#9fd8e0" font-size="14" text-anchor="middle" direction="rtl">${mn} (${rb} kg/m³) في ${ln} (${rl} kg/m³)</text>`;
+    s.innerHTML=h;
+    o.wa.textContent=W.toFixed(2)+' N';o.fb.textContent=FB.toFixed(2)+' N';o.ws.textContent=reading.toFixed(2)+' N';o.vs.textContent=Math.round(V*s_frac)+' cm³';
+    o.st.textContent=s_frac===0?'في الهواء':slack?'يطفو ('+Math.round(fr*100)+'% مغمور)':(s_frac<1?'مغمور جزئياً':(rb>rl?'مغمور كلياً (يغطس لو تُرك)':rb===rl?'معلق في توازن':'مغمور كلياً'));
+    o.st.style.color=slack?'#86efac':'#fff'}
+  draw();}},
+
+/* ---------------- capillary ---------------- */
+capil:{t:'مختبر الأنابيب الشعرية',s:'الماء يرتفع ويتقعّر سطحه، والزئبق ينخفض ويتحدّب',init(){
+  let lq='w',r=0.5;
+  const s=svg('0 0 640 440');
+  const c1=card('السائل');const lb=btns(c1,[['ماء',b=>sel('w',b),'on'],['زئبق',b=>sel('m',b)]]);
+  const c2=card('الأنبوب');slider(c2,'نصف قطر الأنبوب الأوسط r',0.2,2,0.05,r,'mm',v=>{r=v;draw()});
+  const o=ro(card('القراءات'),[['h','تغير المستوى (تقريبي)'],['sf','شكل السطح'],['why','السبب']]);
+  sum(`<p><b>الماء:</b> قوة التلاصق (ماء–زجاج) أكبر من قوة التماسك (ماء–ماء) ⇐ يرتفع في الأنبوب ويتقعّر سطحه.</p><p><b>الزئبق:</b> قوة التماسك أكبر من قوة التلاصق ⇐ ينخفض ويتحدّب سطحه.</p><p>كلما <b>ضاق</b> الأنبوب كان الارتفاع (أو الانخفاض) <b>أكبر</b>.</p>`);
+  function sel(k,b){lq=k;[...lb.children].forEach(x=>x.classList.toggle('on',x===b));draw()}
+  const hh=rr=>lq==='w'?14.9/rr:-5.3/rr; /* mm */
+  function draw(){const LY=280,K=6;const col=lq==='w'?'#5fb4dc':'#9aa7b6';
+    let h=`<rect x="40" y="${LY}" width="560" height="140" fill="${col}" opacity=".6"/><line x1="40" x2="600" y1="${LY}" y2="${LY}" stroke="${col}" stroke-width="3"/><path d="M40 200V420H600V200" fill="none" stroke="#cfe9ef" stroke-width="3"/>`;
+    const tubes=[[150,1.5],[320,r],[490,0.3]];
+    tubes.forEach(([x,rr])=>{const w=Math.max(8,rr*26),d=hh(rr);const top=Math.max(20,LY-d*K);
+      h+=`<rect x="${x-w/2-3}" y="10" width="${w+6}" height="390" fill="#e8f6fa" opacity=".18" stroke="#cfe9ef" stroke-width="2"/>`;
+      h+=`<rect x="${x-w/2}" y="${top}" width="${w}" height="${400-top}" fill="${col}"/>`;
+      const c=lq==='w'?top+Math.min(10,w*.35):top-Math.min(10,w*.35);
+      h+=`<path d="M${x-w/2} ${top}Q${x} ${c} ${x+w/2} ${top}" fill="${lq==='w'?'#062236':col}" stroke="#031827" stroke-width="1.5"/>`;
+      if(Math.abs(LY-top)>6){h+=`<path d="M${x+w/2+10} ${LY}V${top}" stroke="#ecc987" stroke-width="2"/><text x="${x+w/2+16}" y="${(LY+top)/2+5}" fill="#ecc987" font-size="14" font-family="Inter">${Math.abs(d).toFixed(1)} mm</text>`}
+      h+=`<text x="${x}" y="436" fill="#9fd8e0" font-size="13" text-anchor="middle" font-family="Inter">r = ${rr} mm</text>`});
+    s.innerHTML=h;const d=hh(r);
+    o.h.textContent=(d>0?'+':'')+d.toFixed(1)+' mm';o.sf.textContent=lq==='w'?'مقعّر':'محدّب';o.why.textContent=lq==='w'?'تلاصق > تماسك':'تماسك > تلاصق'}
+  draw();}},
+
+/* ---------------- venturi / continuity / bernoulli ---------------- */
+venturi:{t:'مختبر الاستمرارية وبرنولي',s:'A₁v₁ = A₂v₂ — حيث تزداد السرعة يقل الضغط',init(){
+  let ratio=0.4,v1=1.5,raf=0,ph=0;const rho=1000,g=9.8,A1=20;/* cm² */
+  const s=svg('0 0 640 420');
+  const c1=card('الأنبوب والجريان');slider(c1,'نسبة تضييق المقطع A₂/A₁',0.2,1,0.05,ratio,'',v=>{ratio=v;draw()});slider(c1,'سرعة الماء في المقطع الواسع v₁',0.5,3,0.1,v1,'m/s',v=>{v1=v;draw()});
+  const o=ro(card('القراءات'),[['a','A₁ ، A₂'],['v2','السرعة v₂'],['q','معدل التدفق A·v'],['dp','فرق الضغط P₁ − P₂'],['dh','فرق ارتفاع عمودي الماء']]);
+  sum(`<p><b>الاستمرارية:</b> معدل التدفق ثابت، فإذا ضاق المقطع إلى النصف تضاعفت السرعة <span class="f">v₂ = v₁ A₁/A₂</span>.</p><p><b>برنولي:</b> في الأنبوب الأفقي <span class="f">P₁ − P₂ = ½ρ(v₂² − v₁²)</span>؛ لذلك ينخفض عمود الماء فوق المقطع الضيق. هذا هو مبدأ <b>مقياس فنتوري</b> لقياس سرعة المائع.</p>`);
+  let dots=[];for(let i=0;i<70;i++)dots.push([Math.random()*600,Math.random()]);
+  const geo=x=>{const h1=90,h2=h1*ratio;if(x<200)return h1;if(x<260)return h1+(h2-h1)*(x-200)/60;if(x<380)return h2;if(x<440)return h2+(h1-h2)*(x-380)/60;return h1};
+  function frame(){const v2=v1/ratio;dots.forEach(d=>{const hx=geo(d[0]);d[0]+=v1*90/hx*1.6;if(d[0]>620){d[0]=0;d[1]=Math.random()}});render();raf=requestAnimationFrame(frame)}
+  function render(){const v2=v1/ratio,dP=0.5*rho*(v2*v2-v1*v1),dh=dP/(rho*g);const CY=300;
+    let top='',bot='';for(let x=0;x<=620;x+=10){const hx=geo(x);top+=(x?'L':'M')+x+' '+(CY-hx/2);bot=`L${x} ${CY+hx/2}`+bot}
+    let h=`<path d="${top}${bot.replace(/^L/,'L')}Z" fill="#5fb4dc" opacity=".45"/><path d="${top}" fill="none" stroke="#cfe9ef" stroke-width="3"/>`;
+    let b2='';for(let x=0;x<=620;x+=10)b2+=(x?'L':'M')+x+' '+(CY+geo(x)/2);h+=`<path d="${b2}" fill="none" stroke="#cfe9ef" stroke-width="3"/>`;
+    dots.forEach(d=>{const hx=geo(d[0]);h+=`<circle cx="${d[0]}" cy="${CY-hx/2+6+d[1]*(hx-12)}" r="3" fill="#e8f6fa"/>`});
+    const base=80,s1=Math.min(150,30+dh*0+60),H1=150,H2=Math.max(4,H1-dh*100);
+    [[100,H1,'P₁'],[320,H2,'P₂']].forEach(([x,hc,lab])=>{const y0=CY-geo(x)/2;h+=`<rect x="${x-9}" y="${y0-190}" width="18" height="190" fill="none" stroke="#cfe9ef" stroke-width="2"/><rect x="${x-7}" y="${y0-Math.min(188,hc)}" width="14" height="${Math.min(188,hc)}" fill="#5fb4dc"/><text x="${x+16}" y="${y0-170}" fill="#ecc987" font-size="16" ${FT}>${lab}</text>`});
+    h+=`<text x="100" y="${CY+80}" fill="#9fd8e0" font-size="16" text-anchor="middle" ${FT}>v₁ = ${v1.toFixed(1)} m/s</text><text x="320" y="${CY+80}" fill="#ff8fa3" font-size="16" text-anchor="middle" ${FT}>v₂ = ${v2.toFixed(2)} m/s</text>`;
+    s.innerHTML=h;
+    o.a.textContent=A1+' ، '+(A1*ratio).toFixed(1)+' cm²';o.v2.textContent=v2.toFixed(2)+' m/s';o.q.textContent=(A1*1e-4*v1*1000).toFixed(2)+' L/s';o.dp.textContent=Math.round(dP)+' Pa';o.dh.textContent=(dh*100).toFixed(1)+' cm'}
+  function draw(){render()}
+  frame();return()=>cancelAnimationFrame(raf)}},
+
+/* ================= CHAPTER 4 ================= */
+/* ---------------- mixing / thermal equilibrium ---------------- */
+mix:{t:'مختبر المزج والاتزان الحراري',s:'الحرارة المفقودة = الحرارة المكتسبة',init(){
+  const MAT={w:['ماء ساخن',4200,'#f87171'],al:['ألمنيوم',900,'#cbd5e1'],fe:['حديد',448,'#64748b'],cu:['نحاس',387,'#d97706']};
+  let mt='w',m1=0.5,T1=80,m2=1,T2=20,t=1,raf=0,run=false;
+  const s=svg('0 0 640 420');
+  const c1=card('الجسم الساخن');const mb=btns(c1,Object.keys(MAT).map(k=>[MAT[k][0],b=>{mt=k;[...mb.children].forEach(x=>x.classList.toggle('on',x===b));reset()},k===mt?'on':'']));
+  slider(c1,'كتلته m₁',0.1,2,0.1,m1,'kg',v=>{m1=v;reset()});slider(c1,'درجة حرارته T₁',40,100,1,T1,'°C',v=>{T1=v;reset()});
+  const c2=card('الماء البارد');slider(c2,'كتلته m₂',0.2,3,0.1,m2,'kg',v=>{m2=v;reset()});slider(c2,'درجة حرارته T₂',0,35,1,T2,'°C',v=>{T2=v;reset()});
+  btns(c2,[['امزجي ▶',()=>start()],['من جديد',()=>reset(),'alt']]);
+  const o=ro(card('القراءات'),[['tf','الدرجة النهائية Tf'],['ql','الحرارة المفقودة'],['qg','الحرارة المكتسبة'],['c','السعتان الحراريتان']]);
+  sum(`<p>تنتقل الحرارة من الساخن إلى البارد حتى تتساوى درجتاهما: <span class="f">m₁C₁(T₁ − T<sub>f</sub>) = m₂C₂(T<sub>f</sub> − T₂)</span>.</p><p>الدرجة النهائية تقترب من درجة الجسم ذي <b>السعة الحرارية الأكبر</b> <span class="f">(mC)</span>. جرّبي قطعة حديد ساخنة في ماء كثير: بالكاد ترتفع درجة الماء!</p>`);
+  const Tf=()=>{const a=m1*MAT[mt][1],b=m2*4200;return (a*T1+b*T2)/(a+b)};
+  let ph='idle';
+  function reset(){ph='idle';t=0;run=false;draw()}
+  function start(){ph='run';t=0;run=true}
+  function tick(){if(run){t=Math.min(1,t+0.008);if(t>=1){run=false;ph='done'}draw()}raf=requestAnimationFrame(tick)}
+  function draw(){const f=Tf(),k=ph==='idle'?0:(ph==='done'?1:1-Math.exp(-5*t)*(1-t));
+    const hot=MAT[mt],TH=T1+(f-T1)*k,TC=T2+(f-T2)*k;
+    const col=T=>{const r=Math.round(96+(T/100)*150),b=Math.round(250-(T/100)*170);return `rgb(${r},110,${b})`};
+    const wh=Math.min(220,60+m2*50);
+    let h=`<path d="M200 150V390H460V150" fill="none" stroke="#cfe9ef" stroke-width="4"/><rect x="202" y="${390-wh}" width="256" height="${wh-2}" fill="${col(TC)}" opacity=".75"/>`;
+    if(mt==='w'){h+=`<path d="M70 40V140H170V40" fill="none" stroke="#cfe9ef" stroke-width="3"/><rect x="72" y="${140-Math.min(95,30+m1*40)}" width="96" height="${Math.min(95,30+m1*40)-2}" fill="${col(TH)}"/>`;if(ph==='run')h+=`<path d="M170 60 Q240 60 250 150" stroke="${col(TH)}" stroke-width="10" fill="none" opacity=".8"/>`}
+    else{const sd=30+m1*25,y=ph==='idle'?60:390-wh/2-sd/2;h+=`<rect x="${330-sd/2}" y="${y}" width="${sd}" height="${sd}" fill="${hot[2]}" stroke="#031827" stroke-width="2"/>`}
+    [[120,TH],[540,TC]].forEach(([x,T])=>{const H=200,y0=380;h+=`<rect x="${x-8}" y="${y0-H}" width="16" height="${H}" rx="8" fill="#e8f6fa" opacity=".25"/><rect x="${x-5}" y="${y0-H*T/100}" width="10" height="${H*T/100}" fill="#ef4444"/><circle cx="${x}" cy="${y0+6}" r="11" fill="#ef4444"/><text x="${x}" y="${y0-H-10}" fill="#ecc987" font-size="15" text-anchor="middle" font-family="Inter">${T.toFixed(1)}°C</text>`});
+    h+=`<text x="330" y="30" fill="#9fd8e0" font-size="15" text-anchor="middle" direction="rtl">${ph==='done'?'وصلا إلى الاتزان الحراري':(ph==='run'?'تنتقل الحرارة من الساخن إلى البارد...':'اضغطي «امزجي»')}</text>`;
+    s.innerHTML=h;
+    const ql=m1*hot[1]*(T1-f),qg=m2*4200*(f-T2);o.tf.textContent=f.toFixed(1)+' °C';o.ql.textContent=Math.round(ql).toLocaleString('en')+' J';o.qg.textContent=Math.round(qg).toLocaleString('en')+' J';o.c.textContent=Math.round(m1*hot[1])+' ، '+Math.round(m2*4200)+' J/°C'}
+  reset();tick();return()=>cancelAnimationFrame(raf)}},
+
+/* ---------------- linear expansion + bimetal ---------------- */
+expand:{t:'مختبر التمدد الطولي والشريط المزدوج',s:'ΔL = α L ΔT',init(){
+  const A={al:['ألمنيوم',24,'#cbd5e1'],cu:['نحاس',17,'#d97706'],st:['فولاذ',12,'#64748b'],gl:['زجاج',9,'#a5f3fc'],pb:['رصاص',29,'#94a3b8']};
+  let dT=100,L=1,mode='bars',top='cu',bot='st';
+  const s=svg('0 0 640 420');
+  const c0=card('التجربة');const mb=btns(c0,[['قضبان مختلفة',b=>{mode='bars';[...mb.children].forEach(x=>x.classList.toggle('on',x===b));draw()},'on'],['شريط ثنائي المعدن',b=>{mode='bi';[...mb.children].forEach(x=>x.classList.toggle('on',x===b));draw()}]]);
+  const c1=card('التسخين');slider(c1,'التغير في درجة الحرارة ΔT',-50,300,5,dT,'°C',v=>{dT=v;draw()});slider(c1,'الطول الأصلي L',0.5,3,0.1,L,'m',v=>{L=v;draw()});
+  const c2=card('الشريط ثنائي المعدن');const sel=(lab,cur,cb)=>{const l=$('label',{},lab);const x=$('select',{style:'width:100%;height:44px;border-radius:12px;border:0;color:#031827;background:#eaf6fb;font-weight:700;font-size:16px;margin-top:4px;padding:0 10px'});Object.keys(A).forEach(k=>{const op=$('option',{value:k},A[k][0]);if(k===cur)op.selected=true;x.append(op)});x.onchange=()=>cb(x.value);l.append(x);c2.append(l)};
+  sel('المعدن العلوي',top,v=>{top=v;draw()});sel('المعدن السفلي',bot,v=>{bot=v;draw()});
+  const o=ro(card('القراءات'),[['a','أكبر ΔL'],['b','أصغر ΔL'],['bi','انحناء الشريط']]);
+  sum(`<p>التمدد <span class="f">ΔL = αLΔT</span> يتناسب طردياً مع الطول الأصلي والتغير في درجة الحرارة ومعامل التمدد. عند <b>التبريد</b> (ΔT سالب) تنكمش القضبان.</p><p>في الشريط ثنائي المعدن <b>ينحني المعدن الأكبر تمدداً حول الأصغر</b> عند التسخين، وينحني بالعكس عند التبريد؛ وهذا أساس عمل الضابط الحراري.</p>`);
+  function draw(){let h='';const ks=Object.keys(A);const d=k=>A[k][1]*1e-6*L*dT;
+    if(mode==='bars'){h+=`<line x1="60" x2="60" y1="40" y2="390" stroke="#ecc987" stroke-width="3"/><text x="60" y="30" fill="#9fd8e0" font-size="13" text-anchor="middle" direction="rtl">مثبتة هنا</text>`;
+      ks.forEach((k,i)=>{const y=60+i*68,w=L*120,ex=d(k)*1000*8;h+=`<rect x="60" y="${y}" width="${w}" height="26" fill="${A[k][2]}" opacity=".35"/><rect x="60" y="${y}" width="${Math.max(4,w+ex)}" height="26" rx="3" fill="${A[k][2]}"/><text x="${60+w+ex+12}" y="${y+18}" fill="#ecc987" font-size="14" font-family="Inter">${(d(k)*1000).toFixed(2)} mm</text><text x="62" y="${y+44}" fill="#cfe9ef" font-size="13" direction="rtl" text-anchor="end">${A[k][0]} (α = ${A[k][1]}×10⁻⁶)</text>`});
+      h+=`<text x="620" y="410" fill="#9fd8e0" font-size="12" text-anchor="start" direction="rtl">الزيادة مكبّرة 8000 مرة لتظهر</text>`}
+    else{const da=A[top][1]-A[bot][1],k=Math.max(-0.005,Math.min(0.005,da*dT*0.000006));/* curvature */const R=k===0?1e9:1/Math.abs(k),Lp=360,sg=Math.sign(k);
+      const pts=(off)=>{let p='';for(let i=0;i<=40;i++){const s_=i/40*Lp,th=s_*k;const x=s_===0?0:(k===0?s_:Math.sin(th)/k),y=k===0?0:(1-Math.cos(th))/k;const nx=-Math.sin(th),ny=Math.cos(th);p+=(i?'L':'M')+(140+x+nx*off).toFixed(1)+' '+(200+y+ny*off).toFixed(1)}return p};
+      h+=`<rect x="110" y="170" width="30" height="60" fill="#475569"/><path d="${pts(-7)}" stroke="${A[top][2]}" stroke-width="14" fill="none"/><path d="${pts(7)}" stroke="${A[bot][2]}" stroke-width="14" fill="none"/>`;
+      h+=`<text x="140" y="140" fill="#cfe9ef" font-size="14" direction="rtl" text-anchor="end">علوي: ${A[top][0]} · سفلي: ${A[bot][0]}</text>`;
+      h+=`<circle cx="520" cy="${dT>0&&da>0||dT<0&&da<0?140:260}" r="0"/>`}
+    s.innerHTML=h;
+    const sorted=ks.map(k=>[k,d(k)]).sort((a,b)=>b[1]-a[1]);o.a.textContent=A[sorted[0][0]][0];o.b.textContent=A[sorted[sorted.length-1][0]][0];
+    const da=A[top][1]-A[bot][1];o.bi.textContent=da===0||dT===0?'مستقيم':((da*dT>0)?'نحو الأسفل':'نحو الأعلى')}
+  draw();}},
+
+/* ---------------- liquid expansion activity ---------------- */
+flask:{t:'مختبر نشاط تمدد السوائل',s:'ينخفض الماء أولاً ثم يرتفع — التمدد الظاهري والحقيقي',init(){
+  let tg=0,tl=0,heat=false,raf=0,time=0;const V=500,ag=9e-6,bl=2.1e-4,TUBE=0.5;/* cm² */
+  const s=svg('0 0 640 420');
+  const c1=card('التجربة');btns(c1,[['ضعي الدورق في الماء الساخن 🔥',()=>{heat=true}],['أعيديه باردًا',()=>{heat=false;tg=0;tl=0;time=0;draw()},'alt']]);
+  const o=ro(card('القراءات'),[['g','حرارة الزجاج ↑'],['l','حرارة الماء ↑'],['h','تغير المستوى في الأنبوب'],['st','ماذا يحدث؟']]);
+  sum(`<p>تصل الحرارة إلى <b>الزجاج أولاً</b> فيتمدد ويكبر حجم الدورق فـ<b>ينخفض</b> الماء قليلاً، ثم تصل إلى الماء فيتمدد أكثر من الزجاج فـ<b>يرتفع</b>.</p><p>ما نقيسه هو <b>التمدد الظاهري</b> وهو أقل من الحقيقي لأن الإناء تمدد أيضاً: <span class="f">β<sub>r</sub> = β<sub>v</sub> + 3α</span>.</p>`);
+  function tick(){if(heat){time+=1;tg=Math.min(60,tg+60*(1-Math.exp(-time/40))*0.05+0.4);tl=Math.min(60,Math.max(0,(time-50))*0.25)}draw();raf=requestAnimationFrame(tick)}
+  function draw(){const dVg=V*3*ag*tg,dVl=V*bl*tl,dh=(dVl-dVg)/TUBE*10;/* mm */
+    const lvl=150-dh*4;
+    let h=`<rect x="140" y="200" width="360" height="200" rx="10" fill="${heat?'#7f1d1d':'#0f3a56'}" opacity=".6"/><text x="320" y="392" fill="#fca5a5" font-size="14" text-anchor="middle" direction="rtl">${heat?'ماء ساخن 🔥':'ماء بدرجة الغرفة'}</text>`;
+    h+=`<path d="M290 160 Q250 190 250 260 Q250 360 320 360 Q390 360 390 260 Q390 190 350 160V140H290Z" fill="#fb7185" stroke="#cfe9ef" stroke-width="${3+tg/40}"/><rect x="280" y="128" width="80" height="16" rx="4" fill="#334155"/>`;
+    h+=`<rect x="312" y="20" width="16" height="112" fill="#e8f6fa" opacity=".25" stroke="#cfe9ef"/><rect x="314" y="${lvl}" width="12" height="${132-lvl}" fill="#fb7185"/><line x1="300" x2="350" y1="150" y2="150" stroke="#ecc987" stroke-width="2" stroke-dasharray="4 3"/><text x="356" y="154" fill="#ecc987" font-size="13" direction="rtl" text-anchor="start">العلامة</text>`;
+    s.innerHTML=h;o.g.textContent='+'+tg.toFixed(1)+' °C';o.l.textContent='+'+tl.toFixed(1)+' °C';o.h.textContent=(dh>=0?'+':'')+dh.toFixed(1)+' mm';
+    o.st.textContent=!heat?'لم يبدأ التسخين':(dh<0?'ينخفض: تمدد الزجاج أولاً':'يرتفع: تمدد الماء')}
+  draw();tick();return()=>cancelAnimationFrame(raf)}},
+
+/* ---------------- heating curve ---------------- */
+phase:{t:'مختبر منحنى تسخين الجليد',s:'تثبت درجة الحرارة في أثناء الانصهار والغليان',init(){
+  let m=1,P=2000,Q=0,run=false,raf=0;const ci=2093,cw=4200,cs=2010,Lf=335000,Lv=2260000,T0=-20,TE=120;
+  const s=svg('0 0 640 420');
+  const c1=card('التحكم');slider(c1,'الكتلة m',0.2,2,0.1,m,'kg',v=>{m=v;Q=0;draw()});slider(c1,'قدرة المسخن',500,5000,100,P,'W',v=>{P=v});
+  btns(c1,[['سخّني ▶ / أوقفي ⏸',()=>{run=!run}],['من جديد',()=>{Q=0;run=false;draw()},'alt']]);
+  const o=ro(card('القراءات'),[['T','درجة الحرارة'],['q','الحرارة المعطاة Q'],['st','الحالة'],['f','العلاقة الآن']]);
+  sum(`<p>في المراحل المائلة ترتفع درجة الحرارة <span class="f">Q = mC<sub>p</sub>ΔT</span>، وفي المراحل الأفقية <b>تثبت</b> الدرجة لأن الحرارة تُصرف على تغيير الحالة: <span class="f">Q = mL<sub>f</sub></span> عند 0°C و <span class="f">Q = mL<sub>v</sub></span> عند 100°C.</p><p>لاحظي أن مرحلة الغليان هي <b>الأطول</b>: الحرارة الكامنة للتبخر كبيرة جداً.</p>`);
+  const seg=()=>{const a=m*ci*(0-T0),b=a+m*Lf,c=b+m*cw*100,d=c+m*Lv,e=d+m*cs*(TE-100);return[a,b,c,d,e]};
+  const state=q=>{const [a,b,c,d,e]=seg();if(q<a)return[T0+q/(m*ci),'جليد','Q = m C_ice ΔT'];if(q<b)return[0,'جليد + ماء (انصهار)','Q = m L_f'];if(q<c)return[(q-b)/(m*cw),'ماء','Q = m C_w ΔT'];if(q<d)return[100,'ماء + بخار (غليان)','Q = m L_v'];return[100+(q-d)/(m*cs),'بخار','Q = m C_steam ΔT']};
+  function tick(){if(run){Q+=P*0.6*30;const e=seg()[4];if(Q>=e){Q=e;run=false}draw()}raf=requestAnimationFrame(tick)}
+  function draw(){const e=seg()[4],GX=v=>70+v/e*540,GY=T=>360-(T-T0)/(TE-T0)*300;let h=`<path d="M70 40V360H620" stroke="#fff" fill="none" stroke-width="2"/>`;
+    [0,100].forEach(T=>h+=`<line x1="70" x2="620" y1="${GY(T)}" y2="${GY(T)}" stroke="#0f3a56"/><text x="62" y="${GY(T)+5}" fill="#9fd8e0" font-size="13" text-anchor="end" font-family="Inter">${T}°C</text>`);
+    h+=`<text x="62" y="${GY(T0)+5}" fill="#9fd8e0" font-size="13" text-anchor="end" font-family="Inter">${T0}</text><text x="620" y="384" fill="#fff" font-size="15" text-anchor="end" ${FT}>Q (J)</text><text x="76" y="34" fill="#fff" font-size="15" ${FT}>T (°C)</text>`;
+    let p='';for(let i=0;i<=200;i++){const q=i/200*e;p+=(i?'L':'M')+GX(q).toFixed(1)+' '+GY(state(q)[0]).toFixed(1)}h+=`<path d="${p}" stroke="#2ad4c9" stroke-width="2" fill="none" opacity=".35" stroke-dasharray="5 4"/>`;
+    let p2='';for(let i=0;i<=200;i++){const q=i/200*Q;p2+=(i?'L':'M')+GX(q).toFixed(1)+' '+GY(state(q)[0]).toFixed(1)}if(Q>0)h+=`<path d="${p2}" stroke="#ecc987" stroke-width="4" fill="none"/>`;
+    const [T,st]=state(Q);h+=`<circle cx="${GX(Q)}" cy="${GY(T)}" r="7" fill="#ef4444"/>`;
+    const [a,b,c,d]=seg();[[a/2,'جليد'],[(a+b)/2,'انصهار'],[(b+c)/2,'ماء'],[(c+d)/2,'غليان'],[(d+e)/2,'بخار']].forEach(([q,l])=>h+=`<text x="${GX(q)}" y="${GY(state(q)[0])-12}" fill="#9fd8e0" font-size="13" text-anchor="middle" direction="rtl">${l}</text>`);
+    s.innerHTML=h;o.T.textContent=T.toFixed(1)+' °C';o.q.textContent=Math.round(Q).toLocaleString('en')+' J';o.st.textContent=st;o.f.textContent=state(Q)[2].replace('_ice','ice').replace('_f','f').replace('_w','w').replace('_v','v').replace('_steam','steam')}
+  draw();tick();return()=>cancelAnimationFrame(raf)}},
+
+/* ---------------- conduction ---------------- */
+cond:{t:'مختبر التوصيل الحراري',s:'H = K A ΔT / L',init(){
+  const K={ag:['فضة',406],cu:['نحاس أحمر',385],al:['ألمنيوم',210],br:['نحاس أصفر',109],fe:['حديد',79],gl:['زجاج',0.8],wd:['خشب',0.15]};
+  let k='fe',L=50,A=1,dT=200,raf=0,ph=0;
+  const s=svg('0 0 640 360');
+  const c1=card('المادة');const sel=$('select',{style:'width:100%;height:44px;border-radius:12px;border:0;color:#031827;background:#eaf6fb;font-weight:700;font-size:16px;margin-top:4px;padding:0 10px'});Object.keys(K).forEach(x=>{const op=$('option',{value:x},K[x][0]+' (K = '+K[x][1]+')');if(x===k)op.selected=true;sel.append(op)});sel.onchange=()=>{k=sel.value;draw()};c1.append(sel);
+  const c2=card('أبعاد الساق والحرارة');slider(c2,'الطول L',10,100,5,L,'cm',v=>{L=v;draw()});slider(c2,'مساحة المقطع A',0.5,5,0.5,A,'cm²',v=>{A=v;draw()});slider(c2,'فرق درجات الحرارة ΔT',20,300,10,dT,'°C',v=>{dT=v;draw()});
+  const o=ro(card('القراءات'),[['g','الانحدار الحراري ΔT/L'],['H','المعدل الزمني H'],['e','طاقة تنتقل في دقيقة']]);
+  sum(`<p><span class="f">H = KAΔT/L</span>: يزداد المعدل الزمني لانتقال الحرارة بزيادة <b>معامل التوصيل</b> و<b>المساحة</b> و<b>فرق درجات الحرارة</b>، ويقل بزيادة <b>الطول (السمك)</b>.</p><p>قارني الفضة بالخشب: الفرق أكثر من ألفي مرة! لهذا تُصنع المقابض من الخشب والأواني من المعادن.</p>`);
+  function frame(){ph+=0.02;draw();raf=requestAnimationFrame(frame)}
+  function draw(){const Kv=K[k][1],H=Kv*A*1e-4*dT/(L/100);const w=L*4.6,th=8+A*8,x0=90,y0=180-th/2;
+    let h=`<defs><linearGradient id="cg"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs>`;
+    h+=`<path d="M${x0-50} 260 q12-30 0-55 q-12-25 4-45 q16 22 4 45 q-12 25 4 55z" fill="#f97316"/><text x="${x0-44}" y="290" fill="#fca5a5" font-size="14" text-anchor="middle" font-family="Inter">${dT}°C</text>`;
+    h+=`<rect x="${x0}" y="${y0-8}" width="${w}" height="${th+16}" fill="#475569" opacity=".5"/><rect x="${x0}" y="${y0}" width="${w}" height="${th}" fill="url(#cg)"/><rect x="${x0+w}" y="130" width="60" height="100" rx="8" fill="#e0f2fe"/><text x="${x0+w+30}" y="250" fill="#93c5fd" font-size="14" text-anchor="middle" font-family="Inter">0°C</text>`;
+    const n=Math.max(1,Math.min(14,Math.round(Math.log10(H*100+1)*4)));for(let i=0;i<n;i++){const x=x0+((i/n+ph*Math.min(3,0.3+Math.log10(H+1)))%1)*w;h+=`<circle cx="${x}" cy="${180}" r="${3+Math.min(5,A)}" fill="#fde68a" opacity=".9"/>`}
+    h+=`<text x="${x0+w/2}" y="${y0-20}" fill="#cfe9ef" font-size="15" text-anchor="middle" direction="rtl">${K[k][0]}</text><path d="M${x0} ${y0+th+30}H${x0+w}" stroke="#ecc987"/><text x="${x0+w/2}" y="${y0+th+48}" fill="#ecc987" font-size="15" text-anchor="middle" font-family="Inter">L = ${L} cm</text>`;
+    s.innerHTML=h;o.g.textContent=Math.round(dT/(L/100)).toLocaleString('en')+' °C/m';o.H.textContent=(H<0.1?H.toFixed(4):H.toFixed(2))+' W';o.e.textContent=(H*60<1?(H*60).toFixed(3):Math.round(H*60).toLocaleString('en'))+' J'}
+  frame();return()=>cancelAnimationFrame(raf)}}
+
+
+};
+}
