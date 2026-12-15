@@ -29,7 +29,7 @@ const ths=[...side.children];
 
 /* chapter + topic selects */
 const chSel=document.getElementById('chSel'),tpSel=document.getElementById('tpSel');
-const tops=[...document.querySelectorAll('[data-topic]')];
+const tops=[...document.querySelectorAll('#pages [data-topic]')];
 function fillTopics(){
   const cur=chSel.value;tpSel.innerHTML='<option value="">مواضيع الفصل…</option>';
   tops.filter(t=>t.closest('.page').dataset.ch===cur).forEach((t,k)=>{const o=document.createElement('option');o.value=tops.indexOf(t);o.textContent=t.dataset.topic;tpSel.append(o)});
