@@ -19,6 +19,8 @@ function open(key){const L=LABS[key];if(!L)return;
   lab.querySelector('header b').textContent=L.t;lab.querySelector('header small').textContent=L.s;
   stage.innerHTML='';panel.innerHTML='';lab.classList.add('open');stop=L.init()||null}
 document.addEventListener('click',e=>{const b=e.target.closest('.labbtn');if(b&&!b.closest('.th'))open(b.dataset.lab)});
+/* deep link: index.html#lab=KEY opens that lab (used by the printed QR codes) */
+const deep=()=>{const m=location.hash.match(/^#lab=(\w+)/);if(m)open(m[1])};addEventListener('hashchange',deep);setTimeout(deep,400);
 
 /* panel helpers */
 const card=(title,html='',cls='')=>{const c=$('div',{class:'card '+cls},(title?'<h4>'+title+'</h4>':'')+html);panel.append(c);return c};

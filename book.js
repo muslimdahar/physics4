@@ -103,4 +103,15 @@ on('bClear',()=>{const r=sc.getBoundingClientRect();const i=wraps.findIndex(w=>w
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo(undo,redo)}});
 if(innerWidth<=820)side.classList.add('off');
 setMode('hand');
+
+/* QR codes on lab buttons (shown only when printing) */
+document.querySelectorAll('#pages .labbtn[data-lab]').forEach(btn=>{if(btn.querySelector('.qr'))return;
+  const q=document.createElement('span');q.className='qr';q.innerHTML='<img alt="" src="qr/'+btn.dataset.lab+'.svg"><i>امسحي لفتح المختبر</i>';btn.append(q)});
+/* offline: works without internet after the first visit */
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* printing: show every answer on paper, restore afterwards */
+let shut=[];
+addEventListener('beforeprint',()=>{shut=[...document.querySelectorAll('#pages details:not([open])')];shut.forEach(x=>x.open=true)});
+addEventListener('afterprint',()=>{shut.forEach(x=>x.open=false);shut=[]});
+if(location.hash==='#print')document.querySelectorAll('#pages details').forEach(x=>x.open=true);
 }

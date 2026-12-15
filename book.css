@@ -41,7 +41,25 @@ button,select{font:inherit;color:inherit}
 .sw i.on{border-color:#fff}
 @media(max-width:820px){.scroller,.side.off~.scroller{right:0}.side{box-shadow:8px 0 30px rgba(0,0,0,.4)}.bar .home small{display:none}.bar select{max-width:28vw}}
 @media(max-width:560px){.bar .home span{display:none}.tools .txt{display:none}}
-@media print{.bar,.side,.stab,.tools{display:none}.scroller{position:static;overflow:visible}body{overflow:visible}}
+.labbtn .qr{display:none}
+@page{size:A4;margin:0}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{background:#fff!important;overflow:visible!important;height:auto!important}
+.bar,.side,.stab,.tools,.lab{display:none!important}
+.scroller{position:static!important;overflow:visible!important;padding:0!important;inset:auto!important}
+#pages{padding:0!important;margin:0!important}
+.pw{width:794px!important;height:1123px!important;margin:0!important;break-after:page;page-break-after:always;overflow:hidden}
+.pw:last-child{break-after:auto;page-break-after:auto}
+.pw>.page{transform:none!important;box-shadow:none!important}
+.labbtn{box-shadow:none}
+details.rv summary:after{display:none}
+.k{background:none!important;box-shadow:inset 0 -.55em 0 #ffe58f}
+.labbtn .go{display:none}
+.labbtn .qr{display:flex;flex-direction:column;align-items:center;margin-right:auto;flex:none;background:#fff;border-radius:8px;padding:4px 4px 2px}
+.labbtn .qr img{width:66px;height:66px;display:block}
+.labbtn .qr i{font:700 9px Inter,"IBM Plex Sans Arabic",sans-serif;font-style:normal;color:#0b4f74;margin-top:1px;white-space:nowrap}
+}
 /* ---------- the page ---------- */
 .page{width:794px;height:1123px;background:var(--paper);overflow:hidden;position:relative;direction:rtl;font-size:15.5px;line-height:1.75}
 .page h1,.page h2,.page h3{font-family:Inter,"IBM Plex Sans Arabic",sans-serif;font-weight:700;margin:0;line-height:1.15}
