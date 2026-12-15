@@ -19,6 +19,10 @@ button,select{font:inherit;color:inherit}
 .th b{font-size:14px}
 .scroller{position:fixed;top:60px;bottom:0;left:0;right:200px;overflow:auto;padding:20px 0 140px;transition:right .25s;-webkit-overflow-scrolling:touch}
 .side.off~.scroller{right:0}
+.stab{position:fixed;top:50%;right:200px;transform:translateY(-50%);z-index:16;width:26px;height:64px;border:0;border-radius:12px 0 0 12px;background:#0a2440;color:#ecc987;font:700 22px Inter,sans-serif;cursor:pointer;box-shadow:-3px 0 10px rgba(0,0,0,.25);transition:right .25s;padding:0;display:flex;align-items:center;justify-content:center;direction:ltr;unicode-bidi:isolate}
+.stab span::before{content:"\203A"}
+.side.off~.stab{right:0}
+.side.off~.stab span::before{content:"\2039"}
 .pw{position:relative;margin:0 auto 22px;direction:ltr}
 .pw>.page{position:absolute;top:0;left:0;transform-origin:top left;box-shadow:0 6px 24px rgba(4,24,47,.22)}
 .ink{position:absolute;inset:0;width:794px;height:1123px;pointer-events:none;z-index:50;touch-action:auto}
@@ -37,7 +41,7 @@ button,select{font:inherit;color:inherit}
 .sw i.on{border-color:#fff}
 @media(max-width:820px){.scroller,.side.off~.scroller{right:0}.side{box-shadow:8px 0 30px rgba(0,0,0,.4)}.bar .home small{display:none}.bar select{max-width:28vw}}
 @media(max-width:560px){.bar .home span{display:none}.tools .txt{display:none}}
-@media print{.bar,.side,.tools{display:none}.scroller{position:static;overflow:visible}body{overflow:visible}}
+@media print{.bar,.side,.stab,.tools{display:none}.scroller{position:static;overflow:visible}body{overflow:visible}}
 /* ---------- the page ---------- */
 .page{width:794px;height:1123px;background:var(--paper);overflow:hidden;position:relative;direction:rtl;font-size:15.5px;line-height:1.75}
 .page h1,.page h2,.page h3{font-family:Inter,"IBM Plex Sans Arabic",sans-serif;font-weight:700;margin:0;line-height:1.15}
