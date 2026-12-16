@@ -1,5 +1,5 @@
 /* بحر الفيزياء — offline cache */
-const V='bahr-v3';
+const V='bahr-v4';
 const CORE=['./','index.html','book.css','book.js','labs.js','cover-art.jpg','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

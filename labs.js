@@ -12,7 +12,7 @@ lab.innerHTML='<header><span class="ic">🔬</span><div><b></b><small></small></
 document.body.append(lab);
 const stage=lab.querySelector('.stage'),panel=lab.querySelector('.panel');
 let stop=null;
-function close(){lab.classList.remove('open');if(stop)stop();stop=null;stage.innerHTML='';panel.innerHTML=''}
+function close(){lab.classList.remove('open');if(stop)stop();stop=null;stage.innerHTML='';panel.innerHTML='';if(document.body.classList.contains('labonly'))location.replace(location.pathname)}
 lab.querySelector('.x').onclick=close;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lab.classList.contains('open'))close()});
 function open(key){const L=LABS[key];if(!L)return;

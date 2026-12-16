@@ -1,4 +1,5 @@
-{
+/* lab-only mode: a printed QR code opens one lab without building the whole book (keeps phones from running out of memory) */
+if(/^#lab=\w/.test(location.hash)){document.body.classList.add('labonly')}else{
 const W=794,H=1123,KEY='bahr-ink-'+(document.body.dataset.book||'main');
 const sc=document.getElementById('scroller'),side=document.getElementById('side'),pct=document.getElementById('pct');
 const pages=[...document.querySelectorAll('#pages>.page')];
@@ -12,20 +13,23 @@ const wraps=pages.map((p,i)=>{
   const w=document.createElement('div');w.className='pw';w.id='p'+(i+1);
   p.before(w);w.append(p);
   const f=p.querySelector('.pf span');if(f)f.textContent=i+1;
-  const c=document.createElement('canvas');c.className='ink';c.width=W*2;c.height=H*2;p.append(c);
-  c.dataset.i=i;return w});
-const cvs=pages.map(p=>p.querySelector('canvas.ink'));
+  return w});
+/* ink canvases exist only for pages near the screen (memory) */
+const cvs=pages.map(()=>null);
 
 /* thumbnails */
 side.innerHTML='';
 pages.forEach((p,i)=>{
   const b=document.createElement('button');b.className='th';b.type='button';
   const box=document.createElement('div');box.className='box';
-  const cl=p.cloneNode(true);cl.querySelectorAll('canvas').forEach(x=>x.remove());cl.removeAttribute('id');
-  cl.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
-  box.append(cl);b.append(box);const n=document.createElement('b');n.textContent=i+1;b.append(n);
+  b.append(box);const n=document.createElement('b');n.textContent=i+1;b.append(n);
   b.onclick=()=>wraps[i].scrollIntoView({behavior:'smooth',block:'start'});side.append(b)});
 const ths=[...side.children];
+/* thumbnails are drawn only when they come into view in the sidebar */
+const fillTh=i=>{const box=ths[i].firstChild;if(box.firstChild)return;const cl=pages[i].cloneNode(true);cl.style.transform='';cl.querySelectorAll('canvas').forEach(x=>x.remove());cl.removeAttribute('id');
+  cl.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));box.append(cl)};
+const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){fillTh(ths.indexOf(e.target));tio.unobserve(e.target)}}),{root:side,rootMargin:'600px 0px'});
+ths.forEach(t=>tio.observe(t));
 
 /* chapter + topic selects */
 const chSel=document.getElementById('chSel'),tpSel=document.getElementById('tpSel');
@@ -57,12 +61,12 @@ wraps.forEach(w=>io.observe(w));
 
 /* ink */
 function draw(i){
-  const c=cvs[i],x=c.getContext('2d');x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,W,H);
+  const c=cvs[i];if(!c)return;const x=c.getContext('2d');x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,W,H);
   (ink[i]||[]).forEach(st=>{x.globalAlpha=st.t==='hl'?.35:1;x.strokeStyle=st.c;x.lineWidth=st.w;x.lineCap='round';x.lineJoin='round';x.beginPath();st.p.forEach((q,k)=>k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));if(st.p.length===1)x.lineTo(st.p[0][0]+.1,st.p[0][1]);x.stroke()});x.globalAlpha=1}
-pages.forEach((p,i)=>draw(i));
 const pt=(e,c)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 let cur=null,pan=null;
-cvs.forEach((c,i)=>{
+function mk(i){if(cvs[i])return;
+  const c=document.createElement('canvas');c.className='ink';c.width=W*2;c.height=H*2;c.dataset.i=i;pages[i].append(c);cvs[i]=c;
   c.addEventListener('pointerdown',e=>{
     if(mode==='hand')return;
     if(e.pointerType==='pen')sawPen=true;
@@ -77,7 +81,10 @@ cvs.forEach((c,i)=>{
     if(cur.erase){eraseAt(i,pt(e,c));return}
     cur.st.p.push(pt(e,c).map(v=>Math.round(v*10)/10));draw(i)});
   const end=()=>{pan=null;if(!cur)return;if(cur.st){undo.push({i:cur.i,add:cur.st});redo.length=0}cur=null;save()};
-  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)});
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);draw(i)}
+function rm(i){const c=cvs[i];if(!c||(cur&&cur.i===i))return;c.width=c.height=0;c.remove();cvs[i]=null}
+const cio=new IntersectionObserver(es=>es.forEach(e=>{const i=wraps.indexOf(e.target);e.isIntersecting?mk(i):rm(i)}),{root:sc,rootMargin:'150% 0px'});
+wraps.forEach(w=>cio.observe(w));
 function eraseAt(i,[x,y]){
   const a=ink[i]||[];for(let k=a.length-1;k>=0;k--){if(a[k].p.some(q=>Math.hypot(q[0]-x,q[1]-y)<14)){undo.push({i,del:a[k],at:k});redo.length=0;a.splice(k,1)}}draw(i)}
 function doUndo(from,to){const a=from.pop();if(!a)return;const L=ink[a.i]=ink[a.i]||[];
@@ -111,7 +118,7 @@ document.querySelectorAll('#pages .labbtn[data-lab]').forEach(btn=>{if(btn.query
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 /* printing: show every answer on paper, restore afterwards */
 let shut=[];
-addEventListener('beforeprint',()=>{shut=[...document.querySelectorAll('#pages details:not([open])')];shut.forEach(x=>x.open=true)});
+addEventListener('beforeprint',()=>{Object.keys(ink).forEach(i=>{if((ink[i]||[]).length)mk(+i)});shut=[...document.querySelectorAll('#pages details:not([open])')];shut.forEach(x=>x.open=true)});
 addEventListener('afterprint',()=>{shut.forEach(x=>x.open=false);shut=[]});
 if(location.hash==='#print')document.querySelectorAll('#pages details').forEach(x=>x.open=true);
 }
