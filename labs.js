@@ -754,7 +754,142 @@ fiber:{t:'مختبر الليف البصري',s:'يبقى الضوء محبوس�
     else h+=`<text x="${X1-14}" y="${Y2+80}" fill="#fca5a5" font-size="17" font-weight="700" text-anchor="start" direction="rtl">✗ يهرب الضوء من جدار الليف</text>`;
     s.innerHTML=h;o.b.textContent=b.toFixed(1)+'°';o.w.textContent=b<0.3?'لا يصطدم بالجدار':w.toFixed(1)+'°';o.c.textContent=ok?c.toFixed(1)+'°':'لا توجد (الغلاف أكثف)';
     o.st.textContent=b<0.3?'يسير على المحور':trap?'انعكاس كلي داخلي':'ينكسر ويخرج من الغلاف'}
-  draw()}}
+  draw()}},
+
+/* ---------------- ch7: plane mirror ---------------- */
+plane:{t:'مختبر صورة المرآة المستوية',s:'الصورة خيالية معتدلة مساوية ومعكوسة الجوانب، وبعدها = بعد الجسم',init(){
+  let u=60,obj=0;const s=svg('0 0 640 420');const X=320,Y=300,k=2.2,eye=[170,392];
+  const c1=card('الجسم');const A=slider(c1,'بعد الجسم عن المرآة u',30,120,1,u,'cm',v=>{u=v;draw()});
+  const sel=$('select',{style:'width:100%;height:44px;border-radius:12px;border:0;color:#031827;background:#eaf6fb;font:700 16px Inter,"IBM Plex Sans Arabic";margin-top:4px;padding:0 10px'});
+  ['سهم','شمعة','كلمة «إسعاف»'].forEach((x,i)=>sel.append(new Option(x,i)));sel.onchange=()=>{obj=+sel.value;draw()};c1.append(sel);
+  btns(c1,[['قرّبي الجسم',()=>A.set(Math.max(30,u-20))],['أبعديه',()=>A.set(Math.min(120,u+20)),'alt']]);
+  const o=ro(card('القراءات'),[['u','بعد الجسم u'],['v','بعد الصورة v'],['d','المسافة بين الجسم وصورته'],['h','طول الصورة ÷ طول الجسم']]);
+  sum(`<p>الصورة <b>خيالية</b>: تتكون من تلاقي <b>امتدادات</b> الأشعة المنعكسة (الخطوط المتقطعة) خلف المرآة، فلا تُستلم على حاجز.</p><p>بعد الصورة = بعد الجسم دائماً، وهي <b>معتدلة</b> و<b>مساوية</b> للجسم و<b>معكوسة الجوانب</b> (لاحظي كلمة «إسعاف»).</p>`);
+  function shape(x,flip,op,col){const sc=flip?-1:1;let g=`<g opacity="${op}" transform="translate(${x} ${Y}) scale(${sc} 1)">`;
+    if(obj==0)g+=`<path d="M0 0V-92" stroke="${col}" stroke-width="5"/><path d="M0 -104L-10 -86H10Z" fill="${col}"/><path d="M0 -60H22" stroke="${col}" stroke-width="4"/>`;
+    else if(obj==1)g+=`<rect x="-9" y="-72" width="18" height="72" rx="3" fill="${col}"/><path d="M0 -104q12 16 0 26q-12 -10 0 -26z" fill="#f59e0b"/>`;
+    else g+=`<text x="0" y="-40" font-size="30" font-weight="800" fill="${col}" text-anchor="middle" direction="rtl">إسعاف</text>`;
+    return g+'</g>'}
+  function draw(){const xo=X-u*k,xi=X+u*k,top=Y-(obj==2?80:104);
+    let h=`<rect x="10" y="10" width="620" height="400" rx="12" fill="#031827"/>`;
+    h+=`<path d="M30 ${Y}H610" stroke="#334e68" stroke-dasharray="4 6"/>`;
+    h+=`<rect x="${X}" y="40" width="10" height="290" fill="#475569"/><path d="M${X} 40V330" stroke="#e2e8f0" stroke-width="4"/>`;
+    h+=`<text x="${X-14}" y="34" fill="#cbd5e1" font-size="14" text-anchor="start" direction="rtl">أمام المرآة</text><text x="${X+90}" y="34" fill="#94a3b8" font-size="14" text-anchor="start" direction="rtl">خلف المرآة</text>`;
+    const dx=obj==2?48:0;[top,Y-20].forEach((yy,j)=>{const ox=j?xo:xo+dx,ix=j?xi:xi-dx;const t=(X-eye[0])/(ix-eye[0]);const my=eye[1]+(yy-eye[1])*t;
+      h+=`<path d="M${ox} ${yy}L${X} ${my}L${eye[0]} ${eye[1]}" stroke="${j?'#f97316':'#ef4444'}" stroke-width="2.5" fill="none"/><path d="M${X} ${my}L${ix} ${yy}" stroke="${j?'#fdba74':'#fca5a5'}" stroke-width="1.6" stroke-dasharray="6 5"/>`});
+    h+=shape(xo,false,1,'#f59e0b')+shape(xi,true,.55,'#c4b5fd');
+    h+=`<g transform="translate(${eye[0]} ${eye[1]}) rotate(-28)"><path d="M-16 0Q0 -12 16 0Q0 12 -16 0Z" fill="#e2e8f0"/><circle r="5" fill="#0b4f74"/></g><text x="${eye[0]+30}" y="${eye[1]+6}" fill="#cbd5e1" font-size="13" text-anchor="end" direction="rtl">العين</text>`;
+    const yb=Y+30;h+=`<path d="M${xo} ${yb}H${X}M${X} ${yb}H${xi}" stroke="#9fd8e0" stroke-width="1.5"/><path d="M${xo} ${yb-6}v12M${X} ${yb-6}v12M${xi} ${yb-6}v12" stroke="#9fd8e0"/>`;
+    h+=`<text x="${X-8}" y="${yb+22}" fill="#9fd8e0" font-size="16" text-anchor="end" ${FT}>u = ${u} cm</text><text x="${X+8}" y="${yb+22}" fill="#c4b5fd" font-size="16" text-anchor="start" ${FT}>v = ${u} cm</text>`;
+    h+=`<text x="${xo}" y="${top-14}" fill="#fcd34d" font-size="14" text-anchor="middle" direction="rtl">الجسم</text><text x="${Math.min(xi,578)}" y="${top-14}" fill="#c4b5fd" font-size="14" text-anchor="middle" direction="rtl">الصورة (خيالية)</text>`;
+    s.innerHTML=h;o.u.textContent=u+' cm';o.v.textContent=u+' cm';o.d.textContent=2*u+' cm';o.h.textContent='1 (مساوية)'}
+  draw()}},
+
+/* ---------------- ch7: angled mirrors ---------------- */
+angled:{t:'مختبر المرايا المتزاوية',s:'n = (360° / θ) − 1',init(){
+  const TH=[180,120,90,72,60,45,40,36,30,24,20];let i=2,par=false;const s=svg('0 0 640 440');const V=[320,250],R=130;
+  const c1=card('الزاوية بين المرآتين');const A=slider(c1,'رقم الزاوية في القائمة',0,TH.length-1,1,i,'',v=>{i=v;par=false;draw()});
+  A.el.parentElement.firstChild.textContent='اسحبي لتغيير الزاوية ';const AV=A.el.parentElement.querySelector('.v');
+  btns(c1,[['90°',()=>A.set(2)],['60°',()=>A.set(4)],['30°',()=>A.set(8)],['24° (مثال الكتاب)',()=>A.set(9),'alt'],['120° (مسألة 2)',()=>A.set(1),'alt'],['متوازيتان',()=>{par=true;draw()},'alt']]);
+  const o=ro(card('القراءات'),[['t','الزاوية θ'],['c','عدد الصور في الرسم'],['f','من القانون (360°/θ) − 1']]);
+  sum(`<p>كل صورة تتكون في إحدى المرآتين تعمل <b>جسماً</b> للمرآة الأخرى، فتتكرر الانعكاسات.</p><p>كلما <b>صغرت</b> الزاوية <b>زاد</b> عدد الصور، وعند توازي المرآتين يصبح العدد <b>لا نهائياً</b>.</p>`);
+  const rad=d=>d*Math.PI/180;
+  const P=(a,r)=>[V[0]+r*Math.cos(rad(a)),V[1]-r*Math.sin(rad(a))];
+  const cand=(x,y,col,op,n,sc=1)=>`<g opacity="${op}" transform="translate(${x} ${y}) scale(${sc})"><rect x="-6" y="-12" width="12" height="26" rx="2" fill="${col}"/><path d="M0 -24q7 9 0 14q-7 -5 0 -14z" fill="#f59e0b"/></g>`+(n?`<rect x="${x-10}" y="${y+20*sc}" width="20" height="16" rx="4" fill="#031827"/><text x="${x}" y="${y+20*sc+12}" fill="#c4b5fd" font-size="13" text-anchor="middle" font-family="Inter">${n}</text>`:'');
+  function images(th){const a=th/2,out=[];const norm=b=>{b=((b%360)+360)%360;return b>180?b-360:b};
+    const in1=b=>b>0.01&&b<179.99,in2=b=>{const d=norm(b-th);return d<-0.01&&d>-179.99};
+    for(const first of [1,2]){let b=a,m=first;for(let k=0;k<40;k++){if(m==1){if(!in1(norm(b)))break;b=norm(-b)}else{if(!in2(b))break;b=norm(2*th-b)}
+      if(!out.some(x=>Math.abs(norm(x-b))<0.5))out.push(b);m=3-m}}
+    return out}
+  function draw(){let h=`<rect x="10" y="10" width="620" height="420" rx="12" fill="#031827"/>`;
+    if(par){const xa=270,xb=370,y=250;h+=`<path d="M${xa} 60V400M${xb} 60V400" stroke="#e2e8f0" stroke-width="5"/>`;
+      h+=cand(320,y,'#b45309',1,'');let n=0;
+      for(let k=1;k<=6;k++){for(const sg of [-1,1]){const x=320+sg*100*k;if(x<20||x>620)continue;h+=cand(x,y,'#8b5cf6',Math.max(.15,.7-k*.1),'');n++}}
+      h+=`<text x="320" y="420" fill="#9fd8e0" font-size="16" text-anchor="middle" direction="rtl">الصور تتكرر إلى ما لا نهاية (تخفت تدريجياً)</text>`;
+      s.innerHTML=h;AV.textContent='0°';o.t.textContent='0° (متوازيتان)';o.c.textContent='لا نهائي';o.f.textContent='∞';return}
+    const th=TH[i],im=images(th);
+    h+=`<circle cx="${V[0]}" cy="${V[1]}" r="${R}" fill="none" stroke="#334e68" stroke-dasharray="3 6"/>`;
+    const m1=P(0,190),m2=P(th,190);
+    h+=`<path d="M${V[0]} ${V[1]}L${m1[0]} ${m1[1]}M${V[0]} ${V[1]}L${m2[0]} ${m2[1]}" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>`;
+    AV.textContent=th+'°';if(th<180){const q=P(th/2,62);h+=`<path d="M${P(0,34)[0]} ${P(0,34)[1]}A34 34 0 0 0 ${P(th,34)[0]} ${P(th,34)[1]}" stroke="#d6a956" stroke-width="2" fill="none"/><text x="${q[0]}" y="${q[1]+5}" fill="#ecc987" font-size="15" text-anchor="middle" font-family="Inter">${th}°</text>`}
+    const sc=th<=30?0.75:1;
+    im.forEach((b,j)=>{const p=P(b,R);h+=cand(p[0],p[1],'#8b5cf6',.62,j+1,sc)});
+    const p0=P(th/2,R);h+=cand(p0[0],p0[1],'#b45309',1,'',sc);
+    s.innerHTML=h;o.t.textContent=th+'°';o.c.textContent=im.length;o.f.textContent=(360/th-1)}
+  draw()}},
+
+/* ---------------- ch7: spherical mirrors ---------------- */
+smirror:{t:'مختبر صور المرايا الكروية',s:'1/f = 1/u + 1/v ، M = −v/u',init(){
+  let conc=true,f=12,u=30;const s=svg('0 0 660 420');const Xv=440,Y=230,k=6.2,hpx=56,HM=170;
+  const c1=card('المرآة والجسم');const sel=$('select',{style:'width:100%;height:44px;border-radius:12px;border:0;color:#031827;background:#eaf6fb;font:700 16px Inter,"IBM Plex Sans Arabic";margin-top:4px;padding:0 10px'});
+  [['مرآة مقعرة (f موجب)',1],['مرآة محدبة (f سالب)',0]].forEach(x=>sel.append(new Option(x[0],x[1])));sel.onchange=()=>{conc=sel.value=='1';draw()};c1.append(sel);
+  const F=slider(c1,'البعد البؤري |f|',6,20,1,f,'cm',v=>{f=v;draw()}),U=slider(c1,'بعد الجسم u',2,60,0.5,u,'cm',v=>{u=v;draw()});
+  const setc=(c,uu)=>{conc=c;sel.value=c?'1':'0';U.set(+uu.toFixed(1))};
+  const c2=card('الحالات');btns(c2,[['أبعد من C',()=>setc(true,2.6*f)],['في C',()=>setc(true,2*f)],['بين F و C',()=>setc(true,1.5*f)],['في F',()=>setc(true,f)],['بين F والقطب',()=>setc(true,0.5*f)],['محدبة',()=>setc(false,1.5*f),'alt']]);
+  const o=ro(card('القراءات'),[['v','بعد الصورة v'],['m','التكبير M'],['hh','طول الصورة (جسم 4 cm)'],['p','الصفات'],['w','موقع الصورة']]);
+  sum(`<p>في <b>المقعرة</b>: كلما اقترب الجسم من البؤرة ابتعدت الصورة وكبرت، وعند البؤرة لا تتكون صورة، وداخل البؤرة تصبح خيالية معتدلة مكبرة.</p><p>في <b>المحدبة</b>: الصورة دائماً خيالية معتدلة مصغرة بين القطب والبؤرة.</p><p><span class="f">v</span> موجب ← حقيقية · <span class="f">M</span> سالب ← مقلوبة.</p>`);
+  const mx=y=>{const d=9*((y-Y)/HM)**2;return conc?Xv-d:Xv+d};
+  const arrow=(x,y0,hh,col,dash)=>{const tip=y0-hh,dir=hh>0?1:-1;return `<path d="M${x} ${y0}V${tip+dir*10}" stroke="${col}" stroke-width="4" ${dash?'stroke-dasharray="6 4"':''}/><path d="M${x} ${tip}L${x-8} ${tip+dir*14}H${x+8}Z" fill="${col}"/>`};
+  const clipL=(p,d)=>{let t=1e9;if(d[0]<0)t=Math.min(t,(18-p[0])/d[0]);if(d[0]>0)t=Math.min(t,(642-p[0])/d[0]);if(d[1]<0)t=Math.min(t,(18-p[1])/d[1]);if(d[1]>0)t=Math.min(t,(402-p[1])/d[1]);return [p[0]+d[0]*t,p[1]+d[1]*t]};
+  function draw(){const fo=conc?f:-f,xo=Xv-u*k,xF=Xv-fo*k,xC=Xv-2*fo*k,yt=Y-hpx;const atF=conc&&Math.abs(u-f)<1e-6;
+    const v=atF?null:1/(1/fo-1/u),M=v==null?null:-v/u,xi=v==null?null:Xv-v*k,yi=v==null?null:Y-M*hpx;
+    let h=`<defs><clipPath id="cpm"><rect x="12" y="12" width="636" height="396" rx="12"/></clipPath></defs><rect x="10" y="10" width="640" height="400" rx="12" fill="#031827"/><g clip-path="url(#cpm)">`;
+    h+=`<path d="M14 ${Y}H646" stroke="#64748b" stroke-width="1.4"/>`;
+    let pts='';for(let y=Y-HM;y<=Y+HM;y+=6)pts+=(pts?'L':'M')+mx(y).toFixed(1)+' '+y;h+=`<path d="${pts}" stroke="#2ad4c9" stroke-width="4" fill="none"/>`;
+    for(let y=Y-HM+6;y<=Y+HM;y+=14){const x=mx(y);h+=`<path d="M${x+3} ${y}l9 -7" stroke="#64748b"/>`}
+    const rays=[];
+    rays.push({hit:[mx(yt),yt],from:[xo,yt],c:'#ef4444'});
+    if(Math.abs(xo-xF)>3){const y2=Y+(yt-Y)*(Xv-xF)/(xo-xF);if(Math.abs(y2-Y)<HM)rays.push({hit:[mx(y2),y2],from:[xo,yt],c:'#3b82f6',par:true})}
+    if(Math.abs(xo-xC)>3){const y3=Y+(yt-Y)*(Xv-xC)/(xo-xC);if(Math.abs(y3-Y)<HM)rays.push({hit:[mx(y3),y3],from:[xo,yt],c:'#22c55e',back:true})}
+    rays.forEach(r=>{const H=r.hit;let d0=[H[0]-r.from[0],H[1]-r.from[1]];
+      if(r.back&&!conc){h+=`<path d="M${r.from[0]} ${r.from[1]}L${H[0]} ${H[1]}" stroke="${r.c}" stroke-width="2.4"/><path d="M${H[0]} ${H[1]}L${xC} ${Y}" stroke="${r.c}" stroke-width="1.3" stroke-dasharray="5 5" opacity=".8"/>`}
+      else{const st=r.back&&conc&&u<2*f?clipL(H,[-d0[0],-d0[1]]):r.from;h+=`<path d="M${r.from[0]} ${r.from[1]}L${H[0]} ${H[1]}" stroke="${r.c}" stroke-width="2.4"/>`;
+        if(r.par&&((conc&&u<f)||!conc))h+=`<path d="M${H[0]} ${H[1]}L${xF} ${Y}" stroke="${r.c}" stroke-width="1.3" stroke-dasharray="5 5" opacity=".8"/>`;
+        if(r.back&&conc&&u<2*f)h+=`<path d="M${r.from[0]} ${r.from[1]}L${xC} ${Y}" stroke="${r.c}" stroke-width="1.3" stroke-dasharray="5 5" opacity=".8"/>`}
+      let d;if(v==null){d=r.par?null:(r.back?[-d0[0],-d0[1]]:[xF-H[0],Y-H[1]])}else if(v>0)d=[xi-H[0],yi-H[1]];else d=[H[0]-xi,H[1]-yi];
+      if(r.par)d=[-1,0];
+      if(d){const e=clipL(H,d);h+=`<path d="M${H[0]} ${H[1]}L${e[0]} ${e[1]}" stroke="${r.c}" stroke-width="2.4"/>`;
+        const m=[H[0]+(e[0]-H[0])*.35,H[1]+(e[1]-H[1])*.35],an=Math.atan2(e[1]-H[1],e[0]-H[0]);h+=`<path d="M${m[0]+9*Math.cos(an)} ${m[1]+9*Math.sin(an)}L${m[0]+9*Math.cos(an+2.6)} ${m[1]+9*Math.sin(an+2.6)}L${m[0]+9*Math.cos(an-2.6)} ${m[1]+9*Math.sin(an-2.6)}Z" fill="${r.c}"/>`;
+        if(v!=null&&v<0)h+=`<path d="M${H[0]} ${H[1]}L${xi} ${yi}" stroke="${r.c}" stroke-width="1.3" stroke-dasharray="5 5" opacity=".85"/>`}});
+    [[xF,'F'],[xC,'C']].forEach(([x,l])=>{if(x>16&&x<644)h+=`<circle cx="${x}" cy="${Y}" r="4.5" fill="#ecc987"/><rect x="${x-10}" y="${Y+9}" width="20" height="21" rx="5" fill="#031827" stroke="#ecc987" stroke-opacity=".5"/><text x="${x}" y="${Y+25}" fill="#ecc987" font-size="16" text-anchor="middle" ${FT}>${l}</text>`});
+    h+=arrow(xo,Y,hpx,'#f59e0b',false);
+    let off=false;
+    if(v!=null){if(xi>16&&xi<644&&Math.abs(yi-Y)<190)h+=arrow(xi,Y,M*hpx,'#a78bfa',v<0);else off=true}
+    h+='</g>';
+    h+=`<g font-size="14" direction="rtl"><rect x="20" y="20" width="250" height="30" rx="8" fill="#0b2a3f"/><path d="M252 44V28" stroke="#f59e0b" stroke-width="4"/><text x="242" y="40" fill="#fcd34d" text-anchor="start">الجسم</text><path d="M172 44V28" stroke="#a78bfa" stroke-width="4" ${v!=null&&v<0?'stroke-dasharray="4 3"':''}/><text x="162" y="40" fill="#c4b5fd" text-anchor="start">${v==null?'لا صورة':v>0?'الصورة (حقيقية)':'الصورة (خيالية)'}</text></g>`;
+    if(off)h+=`<text x="630" y="40" fill="#fca5a5" font-size="15" text-anchor="start" direction="rtl">الصورة بعيدة جداً خارج الرسم</text>`;
+    if(v==null)h+=`<text x="630" y="40" fill="#fca5a5" font-size="15" text-anchor="start" direction="rtl">الأشعة المنعكسة متوازية</text>`;
+    s.innerHTML=h;
+    if(v==null){o.v.textContent='∞ (لا تتكون)';o.m.textContent='–';o.hh.textContent='–';o.p.textContent='لا تتكون صورة';o.w.textContent='في اللانهاية';return}
+    o.v.textContent=(Math.abs(v)>999?'كبير جداً':v.toFixed(2)+' cm');o.m.textContent=(M>0?'+':'')+M.toFixed(2);o.hh.textContent=(4*M).toFixed(2)+' cm';
+    const am=Math.abs(M);o.p.textContent=(v>0?'حقيقية':'خيالية')+'، '+(M<0?'مقلوبة':'معتدلة')+'، '+(Math.abs(am-1)<0.02?'مساوية':am>1?'مكبرة':'مصغرة');
+    o.w.textContent=v<0?'خلف المرآة':(Math.abs(v-2*f)<0.05?'في مركز التكور':v>2*f?'أبعد من مركز التكور':'بين البؤرة ومركز التكور')}
+  draw()}},
+
+/* ---------------- ch7: spherical aberration ---------------- */
+aberr:{t:'مختبر الزيغ الكروي',s:'الأشعة البعيدة عن المحور لا تمر بالبؤرة في المرآة الكروية',init(){
+  let par=false,ap=0.75,n=10;const s=svg('0 0 640 420');const Y=210,R=260,Xv=610,C=[Xv-R,Y],xF=Xv-R/2,sc=20/(R/2);
+  const c1=card('المرآة');btns(c1,[['مرآة كروية',b=>{par=false;mark()}],['مرآة قطع مكافئ',b=>{par=true;mark()},'alt']]);
+  const bw=c1.querySelector('.btns');const mark=()=>{bw.children[0].className=par?'alt':'';bw.children[1].className=par?'':'alt';draw()};
+  slider(c1,'عرض الحزمة (نسبةً لنصف القطر)',0.2,0.95,0.05,ap,'',v=>{ap=v;draw()});slider(c1,'عدد الأشعة',4,16,2,n,'',v=>{n=v;draw()});
+  const o=ro(card('القراءات (البعد البؤري 20 cm)'),[['a','أقرب نقطة تجمّع إلى القطب'],['b','أبعد نقطة تجمّع عن القطب'],['st','النتيجة']]);
+  sum(`<p>في المرآة <b>الكروية</b> تتجمع الأشعة البعيدة عن المحور في نقطة <b>أقرب إلى القطب</b> من البؤرة، فلا تتجمع كلها في نقطة واحدة: هذا هو <b>الزيغ الكروي</b>.</p><p>نتخلص منه باستعمال مرآة <b>قطع مكافئ</b>، أو مرآة كروية <b>صغيرة الوجه</b> (قلّلي عرض الحزمة وراقبي).</p>`);
+  function draw(){const H=ap*186/0.95;let h=`<rect x="10" y="10" width="620" height="400" rx="12" fill="#031827"/><path d="M14 ${Y}H626" stroke="#64748b"/>`;
+    const surf=y=>par?Xv-(y-Y)**2/(4*(R/2)):C[0]+Math.sqrt(R*R-(y-Y)**2);
+    let pts='';for(let y=Y-H-8;y<=Y+H+8;y+=4)pts+=(pts?'L':'M')+surf(y).toFixed(1)+' '+y;h+=`<path d="${pts}" stroke="#2ad4c9" stroke-width="4" fill="none"/>`;
+    const xs=[];
+    for(let j=0;j<n;j++){const y=Y-H+(2*H)*j/(n-1);if(Math.abs(y-Y)<3)continue;const x=surf(y);
+      let nx,ny;if(par){const dxdy=-(y-Y)/R;nx=-1;ny=dxdy;const L=Math.hypot(nx,ny);nx/=L;ny/=L}else{nx=(x-C[0])/R;ny=(y-C[1])/R}
+      const dot=nx;const rx=1-2*dot*nx,ry=-2*dot*ny;const t=(Y-y)/ry,cx=x+rx*t;xs.push(cx);
+      const L2=t*1.35,ex=x+rx*L2,ey=y+ry*L2;const col=Math.abs(y-Y)>H*0.7?'#ef4444':Math.abs(y-Y)>H*0.4?'#f97316':'#60a5fa';
+      h+=`<path d="M20 ${y}L${x} ${y}L${ex} ${ey}" stroke="${col}" stroke-width="1.8" fill="none"/>`}
+
+    const mn=Math.min(...xs),mxx=Math.max(...xs);
+    if(!par&&mxx-mn>2)h+=`<path d="M${mn} ${Y}H${mxx}" stroke="#fde047" stroke-width="5" opacity=".85"/>`;
+    h+=`<circle cx="${xF}" cy="${Y}" r="5" fill="#ecc987"/><rect x="${xF-12}" y="${Y+14}" width="24" height="24" rx="6" fill="#031827" stroke="#ecc987"/><text x="${xF}" y="${Y+32}" fill="#ecc987" font-size="18" text-anchor="middle" ${FT}>F</text>`;
+    s.innerHTML=h;const cm=x=>((Xv-x)*sc).toFixed(1);
+    o.a.textContent=(par?'20.0':cm(mxx))+' cm';o.b.textContent=(par?'20.0':cm(mn))+' cm';o.st.textContent=par?'كل الأشعة تمر بالبؤرة: لا زيغ':(mxx-mn)*sc>1?'زيغ كروي واضح (الخط الأصفر)':'زيغ صغير جداً (حزمة ضيقة)'}
+  mark()}}
 
 
 };
