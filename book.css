@@ -1,3 +1,4 @@
+@font-face{font-family:"Qomariah";src:url(fonts/qomariah.ttf) format("truetype");font-display:swap}
 :root{--deep:#04182f;--navy:#082a4d;--sea:#0b4f74;--teal:#0e7c8c;--turq:#2ad4c9;--foam:#bff3ee;--sand:#ecc987;--gold:#d9a94e;--ink:#0b2238;--paper:#fff;--line:#d8e6ee;--desk:#cfdde6;--red:#c0392b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -86,7 +87,7 @@ details.rv summary:after{display:none}
 .page p{margin:0 0 9px}
 .sh{display:flex;align-items:center;gap:10px;font-size:22px!important;color:var(--navy);margin:2px 0 10px!important;padding-bottom:7px;border-bottom:2px solid #e3f1f5}
 .sh .no{flex:none;display:inline-grid;place-items:center;height:36px;min-width:52px;padding:0 10px;border-radius:10px;background:var(--navy);color:#fff;font:700 17px/1 Inter,sans-serif;direction:ltr}
-.sh em{margin-right:auto;font:italic 500 15px Inter,sans-serif;color:#6b8799;direction:ltr}
+.sh em{margin-right:auto;font:400 19px Qomariah,Inter,sans-serif;letter-spacing:.3px;color:#6b8799;direction:ltr}
 .sh2{font-size:17.5px!important;color:var(--sea);margin:14px 0 8px!important;display:flex;align-items:center;gap:8px}
 .sh2:before{content:"";width:8px;height:20px;border-radius:4px;background:var(--turq)}
 .blk{border-radius:12px;padding:10px 14px;margin:0 0 10px;background:#f4fafc;border:1px solid #e0eef3}
@@ -135,7 +136,7 @@ details.rv .aa{margin-top:6px;padding-top:6px;border-top:1px dashed #d6e6ee}
 .chop .bigno{position:absolute;top:70px;left:60px;font:700 260px/1 Inter,sans-serif;color:rgba(191,243,238,.08)}
 .chop .lbl{position:absolute;top:120px;right:60px;color:#d6a956;font:700 22px Inter,"IBM Plex Sans Arabic",sans-serif;letter-spacing:1px}
 .chop h1{position:absolute;top:160px;right:60px;left:60px;font-size:58px!important;color:#f4ecd6;line-height:1.25!important}
-.chop .en{position:absolute;top:322px;right:60px;font:italic 500 20px Inter,sans-serif;color:#bff3ee;direction:ltr}
+.chop .en{position:absolute;top:322px;right:60px;font:400 27px Qomariah,Inter,sans-serif;letter-spacing:.5px;color:#bff3ee;direction:ltr}
 .chop .inside{position:absolute;top:400px;right:60px;left:60px;background:rgba(255,255,255,.07);border:1px solid rgba(191,243,238,.2);border-radius:20px;padding:18px 24px}
 .chop .inside h3{color:#d6a956;font-size:18px;margin-bottom:10px!important}
 .chop .inside div{display:flex;align-items:center;gap:12px;font-size:16.5px;line-height:2.1;border-bottom:1px dashed rgba(191,243,238,.15)}
