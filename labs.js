@@ -534,7 +534,100 @@ cond:{t:'مختبر التوصيل الحراري',s:'H = K A ΔT / L',init(){
     const n=Math.max(1,Math.min(14,Math.round(Math.log10(H*100+1)*4)));for(let i=0;i<n;i++){const x=x0+((i/n+ph*Math.min(3,0.3+Math.log10(H+1)))%1)*w;h+=`<circle cx="${x}" cy="${180}" r="${3+Math.min(5,A)}" fill="#fde68a" opacity=".9"/>`}
     h+=`<text x="${x0+w/2}" y="${y0-20}" fill="#cfe9ef" font-size="15" text-anchor="middle" direction="rtl">${K[k][0]}</text><path d="M${x0} ${y0+th+30}H${x0+w}" stroke="#ecc987"/><text x="${x0+w/2}" y="${y0+th+48}" fill="#ecc987" font-size="15" text-anchor="middle" font-family="Inter">L = ${L} cm</text>`;
     s.innerHTML=h;o.g.textContent=Math.round(dT/(L/100)).toLocaleString('en')+' °C/m';o.H.textContent=(H<0.1?H.toFixed(4):H.toFixed(2))+' W';o.e.textContent=(H*60<1?(H*60).toFixed(3):Math.round(H*60).toLocaleString('en'))+' J'}
-  frame();return()=>cancelAnimationFrame(raf)}}
+  frame();return()=>cancelAnimationFrame(raf)}},
+
+/* ===== CHAPTER 5 ===== */
+/* ---------------- photon energy ---------------- */
+photon:{t:'مختبر لون الضوء وطاقة الفوتون',s:'f = c / λ ، E = h f',init(){
+  let lam=555,ph=0,raf=0;const s=svg('0 0 640 400');
+  const col=l=>{let r=0,g=0,b=0;if(l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else{r=1}
+    let a=l<420?0.35+0.65*(l-380)/40:l>700?0.35+0.65*(750-l)/50:1;return `rgb(${Math.round(255*r*a)},${Math.round(255*g*a)},${Math.round(255*b*a)})`};
+  const name=l=>l<450?'بنفسجي':l<495?'أزرق':l<570?'أخضر':l<590?'أصفر':l<620?'برتقالي':'أحمر';
+  const c1=card('الطول الموجي');const L=slider(c1,'λ',380,750,1,lam,'nm',v=>{lam=v;draw()});
+  btns(c1,[['بنفسجي 400',()=>L.set(400)],['أخضر 555',()=>L.set(555),'alt'],['600 nm',()=>L.set(600),'alt'],['أحمر 700',()=>L.set(700)]]);
+  const o=ro(card('القراءات'),[['c','اللون'],['f','التردد f = c/λ'],['E','طاقة الفوتون E = hc/λ']]);
+  sum(`<p>كلما <b>قصر الطول الموجي</b> زاد التردد <span class="f">f = c/λ</span> وزادت طاقة الفوتون <span class="f">E = hf</span>. لذلك فوتون البنفسجي أغنى بالطاقة من فوتون الأحمر.</p><p>جرّبي 400 nm (مثال 1) و555 nm (مثال 2) و600 nm (المسألة 5) وقارني بالحلول في الملزمة.</p>`);
+  const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+  const sci=(v,d=2)=>{const e=Math.floor(Math.log10(Math.abs(v)));return (v/10**e).toFixed(d)+' × 10'+sup(e)};
+  function draw(){const c=col(lam),wl=lam/5.2;let h='';
+    h+=`<rect x="40" y="40" width="560" height="200" rx="14" fill="#031827" stroke="#0e3a52"/>`;
+    let p='';for(let x=0;x<=540;x+=3){const y=140+70*Math.sin(2*Math.PI*(x/wl)-ph);p+=(x?'L':'M')+(50+x)+' '+y.toFixed(1)}
+    h+=`<path d="${p}" stroke="${c}" stroke-width="4" fill="none"/>`;
+    const x1=50+wl*1.25,x2=x1+wl;h+=`<path d="M${x1} 76V58M${x2} 76V58M${x1} 64H${x2}" stroke="#ecc987" stroke-width="2"/><text x="${(x1+x2)/2}" y="54" fill="#ecc987" font-size="16" text-anchor="middle" ${FT}>λ = ${lam} nm</text>`;
+    h+=`<defs><linearGradient id="spc"><stop offset="0" stop-color="${col(380)}"/><stop offset=".14" stop-color="${col(432)}"/><stop offset=".3" stop-color="${col(491)}"/><stop offset=".45" stop-color="${col(546)}"/><stop offset=".55" stop-color="${col(583)}"/><stop offset=".7" stop-color="${col(639)}"/><stop offset=".85" stop-color="${col(694)}"/><stop offset="1" stop-color="${col(750)}"/></linearGradient></defs>`;
+    h+=`<rect x="40" y="290" width="560" height="34" rx="6" fill="url(#spc)"/>`;const mx=40+(lam-380)/370*560;
+    h+=`<path d="M${mx} 284l-8-14h16z" fill="#fff"/><rect x="${mx-2}" y="286" width="4" height="42" fill="#fff"/>`;
+    h+=`<text x="40" y="350" fill="#9fd8e0" font-size="13" font-family="Inter">380 nm</text><text x="600" y="350" fill="#9fd8e0" font-size="13" text-anchor="end" font-family="Inter">750 nm</text>`;
+    h+=`<text x="320" y="378" fill="#9fd8e0" font-size="13" text-anchor="middle" direction="rtl">⟵ طاقة أكبر وتردد أعلى ... طاقة أقل وتردد أدنى ⟶</text>`;
+    s.innerHTML=h;const f=3e8/(lam*1e-9),E=6.63e-34*f;o.c.textContent=name(lam);o.c.style.color=c;o.f.textContent=sci(f)+' Hz';o.E.textContent=sci(E,3)+' J'}
+  function tick(){ph+=0.12;draw();raf=requestAnimationFrame(tick)}
+  draw();tick();return()=>cancelAnimationFrame(raf)}},
+
+/* ---------------- aperture / Huygens ---------------- */
+huyg:{t:'مختبر الفتحة ومبدأ هايجنز',s:'d ≫ λ ، d ≈ λ ، d ≪ λ',init(){
+  let q=6,ph=0,raf=0,wv=true;const s=svg('0 0 640 420');const LP=30,BX=250,CY=210;
+  const c1=card('قطر الفتحة مقارنةً بطول الموجة');const Q=slider(c1,'d / λ',0.1,8,0.1,q,'',v=>{q=v});
+  btns(c1,[['d ≫ λ',()=>Q.set(8)],['d ≈ λ',()=>Q.set(1),'alt'],['d ≪ λ',()=>Q.set(0.1)]]);
+  btns(card('العرض'),[['إظهار/إخفاء المويجات',()=>{wv=!wv},'alt']]);
+  const o=ro(card('القراءات'),[['c','الحالة'],['r','سلوك الضوء بعد الفتحة']]);
+  sum(`<p>حسب <b>مبدأ هايجنز</b> كل نقطة في الفتحة مصدر لمويجات كروية، وجبهة الموجة الجديدة هي <b>السطح المماس</b> لها.</p><p>فتحة واسعة <span class="f">(d ≫ λ)</span>: جبهة مستوية تقريباً فيستمر الضوء مستقيماً. فتحة بقدر الطول الموجي: ينتشر بجميع الاتجاهات. فتحة ضيقة جداً <span class="f">(d ≪ λ)</span>: تصبح <b>مصدراً نقطياً</b>.</p>`);
+  function draw(){const d=Math.max(3,q*LP),y1=CY-d/2,y2=CY+d/2;let h=`<defs><clipPath id="hc"><rect x="${BX}" y="20" width="370" height="380"/></clipPath></defs><rect x="20" y="20" width="600" height="380" rx="12" fill="#062238"/>`;
+    const sh=(ph%LP);for(let x=30+sh;x<BX;x+=LP)h+=`<path d="M${x} 30V390" stroke="#2ad4c9" stroke-width="2.5" opacity=".9"/>`;
+    h+=`<rect x="${BX-6}" y="20" width="12" height="${y1-20}" fill="#cbd5e1"/><rect x="${BX-6}" y="${y2}" width="12" height="${400-y2}" fill="#cbd5e1"/>`;
+    const op=q<1?0.35+0.65*q:1;let g='';for(let r=sh;r<380;r+=LP){if(r<2)continue;
+      const ao=q<=1?op:Math.max(0.12,1-(q-1)/3);
+      g+=`<path d="M${BX+r} ${y1}V${y2}" stroke="#2ad4c9" stroke-width="2.5" fill="none" opacity="${op}"/><path d="M${BX} ${y1-r}A${r} ${r} 0 0 1 ${BX+r} ${y1}M${BX+r} ${y2}A${r} ${r} 0 0 1 ${BX} ${y2+r}" stroke="#2ad4c9" stroke-width="2.5" fill="none" opacity="${ao}"/>`}
+    h+=`<g clip-path="url(#hc)">${g}</g>`;
+    if(wv){const n=Math.max(1,Math.min(7,Math.round(d/LP)+1));for(let i=0;i<n;i++){const y=n==1?CY:y1+i*(d/(n-1));h+=`<circle cx="${BX}" cy="${y}" r="4" fill="#ecc987"/><circle cx="${BX}" cy="${y}" r="${LP*0.9}" fill="none" stroke="#ecc987" stroke-dasharray="3 3" opacity=".7"/>`}}
+    h+=`<text x="${BX-14}" y="${CY+5}" fill="#ecc987" font-size="15" text-anchor="end" ${FT}>d</text><text x="40" y="44" fill="#9fd8e0" font-size="14" ${FT}>λ</text><path d="M${30+sh} 52H${30+sh+LP}" stroke="#9fd8e0"/>`;
+    s.innerHTML=h;
+    o.c.textContent=q>=3?'d ≫ λ':q>=0.5?'d ≈ λ':'d ≪ λ';
+    o.r.textContent=q>=3?'يستمر بخط مستقيم':q>=0.5?'ينتشر في جميع الاتجاهات':'الفتحة مصدر نقطي'}
+  function tick(){ph+=0.6;draw();raf=requestAnimationFrame(tick)}
+  draw();tick();return()=>cancelAnimationFrame(raf)}},
+
+/* ---------------- inverse square ---------------- */
+inv:{t:'مختبر قانون التربيع العكسي',s:'E = I / r²',init(){
+  let r=1,I=36;const s=svg('0 0 640 420');
+  const c1=card('التحكم');const Rr=slider(c1,'بعد الشاشة r',1,3,0.1,r,'m',v=>{r=v;draw()});slider(c1,'قوة إضاءة المصدر I',4,200,4,I,'cd',v=>{I=v;draw()});
+  btns(c1,[['r = 1 m',()=>Rr.set(1)],['r = 2 m',()=>Rr.set(2),'alt'],['r = 3 m',()=>Rr.set(3)]]);
+  const o=ro(card('القراءات'),[['A','المساحة المضاءة'],['E','شدة الاستضاءة E = I/r²'],['k','مقارنةً بـ r = 1 m']]);
+  sum(`<p>السيل الضوئي المار من الفتحة <b>ثابت</b>، لكن المساحة المضاءة تكبر مع <span class="f">r²</span>: عند ضعف البعد تصبح المساحة <b>4</b> أمثالها فتقل الاستضاءة إلى <b>¼</b>، وعند ثلاثة أمثاله تصبح <b>9</b> أمثالها فتقل إلى <b>⅑</b>.</p><p><span class="f">E₁/E₂ = r₂²/r₁²</span></p>`);
+  function draw(){const X0=60,K=170,xs=X0+r*K,half=22*r;const E=I/(r*r),rel=1/(r*r);
+    let h=`<rect x="20" y="20" width="600" height="380" rx="12" fill="#031827"/>`;
+    h+=`<path d="M${X0} 200L${xs} ${200-half}V${200+half}Z" fill="#fde047" opacity="${0.08+0.25*rel}"/>`;
+    h+=`<path d="M${X0} 200L${X0+K*3} ${200-66}M${X0} 200L${X0+K*3} ${200+66}" stroke="#fde047" stroke-dasharray="4 5" opacity=".35"/>`;
+    h+=`<circle cx="${X0}" cy="200" r="12" fill="#fde047"/><circle cx="${X0}" cy="200" r="22" fill="#fde047" opacity=".25"/>`;
+    h+=`<rect x="${X0+K*0.55}" y="80" width="6" height="${200-22*0.55-80}" fill="#94a3b8"/><rect x="${X0+K*0.55}" y="${200+22*0.55}" width="6" height="${320-200-22*0.55}" fill="#94a3b8"/>`;
+    [1,2,3].forEach(m=>{const x=X0+m*K;h+=`<path d="M${x} 360V372" stroke="#64748b"/><text x="${x}" y="390" fill="#64748b" font-size="13" text-anchor="middle" font-family="Inter">${m} m</text>`});
+    h+=`<path d="M${X0} 366H${X0+3*K}" stroke="#64748b"/>`;
+    h+=`<rect x="${xs-3}" y="60" width="6" height="280" fill="#e2e8f0"/><rect x="${xs-3}" y="${200-half}" width="6" height="${2*half}" fill="#fde047" opacity="${Math.min(1,0.25+0.75*rel)}"/>`;
+    const sq=22*r*1.8;h+=`<rect x="${560-sq/2}" y="${120-sq/2}" width="${sq}" height="${sq}" fill="#fde047" opacity="${Math.min(1,0.15+0.85*rel)}" stroke="#ecc987"/><text x="560" y="${120+sq/2+20}" fill="#ecc987" font-size="13" text-anchor="middle" direction="rtl">على الشاشة</text>`;
+    h+=`<text x="${(X0+xs)/2}" y="352" fill="#ecc987" font-size="15" text-anchor="middle" ${FT}>r = ${r.toFixed(1)} m</text>`;
+    s.innerHTML=h;o.A.textContent=(r*r).toFixed(2)+' × A₁';o.E.textContent=E.toFixed(2)+' Lux';o.k.textContent=rel>=0.999?'نفسها':(r*r).toFixed(2)+'/1 ⇐ تقل إلى '+(rel*100).toFixed(0)+'%'}
+  draw()}},
+
+/* ---------------- photometer ---------------- */
+photom:{t:'مختبر الفوتوميتر بين مصباحين',s:'I₁ / r₁² = I₂ / r₂²',init(){
+  let I1=9,I2=1,d=1,x=0.5;const s=svg('0 0 640 400');
+  const c1=card('المصباحان');slider(c1,'قوة إضاءة الأول I₁',1,150,1,I1,'cd',v=>{I1=v;draw()});slider(c1,'قوة إضاءة الثاني I₂',1,150,1,I2,'cd',v=>{I2=v;draw()});const D=slider(c1,'المسافة بين المصباحين d',0.5,4,0.1,d,'m',v=>{d=v;if(x>d-0.05)X.set(+(d/2).toFixed(2));X.el.max=d-0.05;draw()});
+  const c2=card('موضع الفوتوميتر');const X=slider(c2,'بعده عن الأول r₁',0.05,0.95,0.01,x,'m',v=>{x=v;draw()});
+  btns(c2,[['أوجدي موضع التساوي',()=>{const r=d*Math.sqrt(I1)/(Math.sqrt(I1)+Math.sqrt(I2));X.set(+r.toFixed(2))}],['المسألة 1',()=>{setAll(9,1,1)},'alt'],['المثال 2',()=>{setAll(32,128,1.8)},'alt']]);
+  const P1=c1.querySelectorAll('input')[0],P2=c1.querySelectorAll('input')[1];
+  function setAll(a,b,dd){P1.value=a;P1.dispatchEvent(new Event('input'));P2.value=b;P2.dispatchEvent(new Event('input'));D.set(dd);X.set(+(dd/2).toFixed(2))}
+  const o=ro(card('القراءات'),[['e1','E₁ = I₁/r₁²'],['e2','E₂ = I₂/r₂²'],['st','الحالة']]);
+  sum(`<p>عند التساوي <span class="f">I₁/r₁² = I₂/r₂²</span> ومنها <span class="f">r₁ = d·√I₁ / (√I₁ + √I₂)</span>.</p><p>لاحظي أن الفوتوميتر يستقر <b>أقرب إلى المصباح الأضعف</b>.</p>`);
+  function draw(){const L=70,Rx=570,px=L+(x/d)*(Rx-L),r1=x,r2=d-x,E1=I1/(r1*r1),E2=I2/(r2*r2),eq=Math.abs(E1-E2)/Math.max(E1,E2)<0.02;
+    const b=v=>Math.min(1,0.15+0.85*v/Math.max(E1,E2));let h=`<rect x="20" y="20" width="600" height="360" rx="12" fill="#031827"/><rect x="40" y="270" width="560" height="10" rx="4" fill="#475569"/>`;
+    const lamp=(cx,I)=>{const rr=10+Math.sqrt(I)*2.2;return `<circle cx="${cx}" cy="180" r="${rr+18}" fill="#fde047" opacity=".18"/><circle cx="${cx}" cy="180" r="${rr}" fill="#fef9c3" stroke="#a16207"/><rect x="${cx-7}" y="${180+rr}" width="14" height="${90-rr}" fill="#64748b"/>`};
+    h+=lamp(L,I1)+lamp(Rx,I2);
+    h+=`<rect x="${px-14}" y="140" width="12" height="80" fill="#fde047" opacity="${b(E1)}" stroke="#94a3b8"/><rect x="${px+2}" y="140" width="12" height="80" fill="#fde047" opacity="${b(E2)}" stroke="#94a3b8"/><rect x="${px-4}" y="220" width="8" height="50" fill="#94a3b8"/>`;
+    h+=`<path d="M${L} 310H${px}M${px} 310H${Rx}" stroke="#ecc987"/><path d="M${L} 302V318M${px} 302V318M${Rx} 302V318" stroke="#ecc987"/>`;
+    h+=`<text x="${(L+px)/2}" y="336" fill="#ecc987" font-size="15" text-anchor="middle" ${FT}>r₁ = ${r1.toFixed(2)} m</text><text x="${(px+Rx)/2}" y="336" fill="#ecc987" font-size="15" text-anchor="middle" ${FT}>r₂ = ${r2.toFixed(2)} m</text>`;
+    h+=`<text x="${L}" y="${120-Math.sqrt(I1)*2.2}" fill="#cfe9ef" font-size="15" text-anchor="middle" ${FT}>I₁ = ${I1}</text><text x="${Rx}" y="${120-Math.sqrt(I2)*2.2}" fill="#cfe9ef" font-size="15" text-anchor="middle" ${FT}>I₂ = ${I2}</text>`;
+    h+=`<text x="320" y="56" fill="${eq?'#4ade80':'#9fd8e0'}" font-size="16" text-anchor="middle" direction="rtl">${eq?'✓ تساوت شدة الاستضاءة على الوجهين':'حرّكي الفوتوميتر حتى يتساوى الوجهان'}</text>`;
+    s.innerHTML=h;o.e1.textContent=E1.toFixed(1)+' Lux';o.e2.textContent=E2.toFixed(1)+' Lux';o.st.textContent=eq?'متساويتان':(E1>E2?'الوجه الأول أشد':'الوجه الثاني أشد')}
+  X.el.max=d-0.05;draw()}}
 
 
 };
