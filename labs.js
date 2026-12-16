@@ -56,7 +56,7 @@ radian:{t:'مختبر الزاوية نصف القطرية',s:'متى تساوي
     else{q('arc').setAttribute('d',`M${200+R} 200 A${R} ${R} 0 ${big} 0 ${x} ${y}`);q('sec').setAttribute('d',`M200 200 L${200+R} 200 A${R} ${R} 0 ${big} 0 ${x} ${y}Z`)}
     q('r1').setAttribute('x2',200+R);q('r1').setAttribute('y2',200);q('r2').setAttribute('x2',x);q('r2').setAttribute('y2',y);
     q('lr').setAttribute('x',200+R/2-5);q('lr').setAttribute('y',222);
-    const rad=th*Math.PI/180;const [tx,ty]=P(th/2,R+26);q('lt').setAttribute('x',tx);q('lt').setAttribute('y',ty+6);q('lt').textContent=fx(rad,2)+' rad';
+    const rad=th*Math.PI/180;const [tx,ty]=P(th/2,R+26);q('lt').setAttribute('x',Math.max(42,Math.min(358,tx)));q('lt').setAttribute('y',ty+6);q('lt').textContent=fx(rad,2)+' rad';
     const g=q('ticks');g.innerHTML='';
     if(wrap){for(let k=1;k<=6;k++){const a=k*57.2958;const [a1,b1]=P(a,R-12),[a2,b2]=P(a,R+12),[lx,ly]=P(a,R-30);
       g.append(S('line',{x1:a1,y1:b1,x2:a2,y2:b2,stroke:'#ecc987','stroke-width':3}));const t=S('text',{x:lx,y:ly+6,fill:'#ecc987','font-size':16,'text-anchor':'middle','font-family':'Inter'});t.textContent=k;g.append(t)}}
@@ -130,7 +130,7 @@ cyl:{t:'مختبر حجم الأسطوانة',s:'V ∝ r²h — ما ثابت ا
   const o=ro(card('القراءات'),[['V','الحجم V'],['rh','r² × h'],['k','k = V ÷ (r²h)'],['x','تغيّر الحجم']]);
   sum(`<p>الحجم يتغير طردياً مع <span class="f">r²</span> ومع <span class="f">h</span>: مضاعفة <span class="f">r</span> تضرب الحجم في <b>4</b>، ومضاعفة <span class="f">h</span> تضربه في <b>2</b>.</p><p>والنسبة <span class="f">V/(r²h)</span> تبقى دائماً <span class="f">22/7 ≈ 3.14 = π</span>، لذلك <span class="f">V = πr²h</span>.</p>`);
   function V(){return 22/7*r*r*h}
-  function draw(){const R=r*11,H=h*15,cx=210,by=380,ty=by-H,ry=R*0.28;
+  function draw(){const R=r*10.5,H=h*15,cx=180,by=380,ty=by-H,ry=R*0.28;
     s.innerHTML=`<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#0e7c8c"/><stop offset=".5" stop-color="#2ad4c9"/><stop offset="1" stop-color="#0b4f74"/></linearGradient></defs>
     <ellipse cx="${cx}" cy="${by}" rx="${R}" ry="${ry}" fill="#0b4f74"/><rect x="${cx-R}" y="${ty}" width="${2*R}" height="${H}" fill="url(#cg)" opacity=".9"/>
     <ellipse cx="${cx}" cy="${by}" rx="${R}" ry="${ry}" fill="none" stroke="#bff3ee" stroke-width="1.5" stroke-dasharray="5 4"/>
@@ -288,7 +288,7 @@ hard:{t:'مختبر الصلادة: من يخدش من؟',s:'جدول الصلا
 depth:{t:'مختبر الضغط والعمق',s:'P = P₀ + ρgh — والضغط يؤثر في جميع الاتجاهات',init(){
   const FL={w:['ماء',1000,'#5fb4dc'],o:['زيت',800,'#e3b341'],s:['ماء مالح',1030,'#3d8fc0'],m:['زئبق',13600,'#9aa7b6']};
   let fl='w',h=4,open=true;const P0=101300,g=9.8,HMAX=10;
-  const s=svg('0 0 640 440');
+  const s=svg('0 0 640 452');
   const c1=card('السائل');const fb=btns(c1,Object.keys(FL).map((k,i)=>[FL[k][0],b=>{fl=k;[...fb.children].forEach(x=>x.classList.toggle('on',x===b));draw()},i?'':'on']));
   const c2=card('العمق والوعاء');slider(c2,'عمق المجس h',0,HMAX,0.1,h,'m',v=>{h=v;draw()});
   btns(c2,[['وعاء مفتوح (P₀ على السطح)',b=>{open=!open;b.classList.toggle('on',open);b.textContent=open?'وعاء مفتوح (P₀ على السطح)':'بدون الضغط الجوي';draw()},'on']]);
@@ -346,7 +346,7 @@ archi:{t:'مختبر مبدأ أرخميدس',s:'الوزن في الهواء �
   const MAT={wd:['خشب',600,'#a16207'],ic:['جليد',920,'#bae6fd'],al:['ألمنيوم',2700,'#cbd5e1'],fe:['حديد',7860,'#64748b']};
   const LQ={w:['ماء',1000,'#5fb4dc'],s:['ماء مالح',1030,'#3d8fc0'],o:['زيت',800,'#e3b341'],m:['زئبق',13600,'#9aa7b6']};
   let mt='al',lq='w',V=500,f=0;const g=10;
-  const s=svg('0 0 640 460');
+  const s=svg('0 0 640 470');
   const c1=card('مادة الجسم');const mb=btns(c1,Object.keys(MAT).map(k=>[MAT[k][0],b=>{mt=k;[...mb.children].forEach(x=>x.classList.toggle('on',x===b));draw()},k===mt?'on':'']));
   const c2=card('السائل');const lb=btns(c2,Object.keys(LQ).map(k=>[LQ[k][0],b=>{lq=k;[...lb.children].forEach(x=>x.classList.toggle('on',x===b));draw()},k===lq?'on':'']));
   const c3=card('التجربة');slider(c3,'حجم الجسم V',100,1000,50,V,'cm³',v=>{V=v;draw()});const D=slider(c3,'أنزلي الجسم في السائل',0,100,1,0,'%',v=>{f=v/100;draw()});
@@ -465,10 +465,10 @@ expand:{t:'مختبر التمدد الطولي والشريط المزدوج',s
   sel('المعدن العلوي',top,v=>{top=v;draw()});sel('المعدن السفلي',bot,v=>{bot=v;draw()});
   const o=ro(card('القراءات'),[['a','أكبر ΔL'],['b','أصغر ΔL'],['bi','انحناء الشريط']]);
   sum(`<p>التمدد <span class="f">ΔL = αLΔT</span> يتناسب طردياً مع الطول الأصلي والتغير في درجة الحرارة ومعامل التمدد. عند <b>التبريد</b> (ΔT سالب) تنكمش القضبان.</p><p>في الشريط ثنائي المعدن <b>ينحني المعدن الأكبر تمدداً حول الأصغر</b> عند التسخين، وينحني بالعكس عند التبريد؛ وهذا أساس عمل الضابط الحراري.</p>`);
-  function draw(){let h='';const ks=Object.keys(A);const d=k=>A[k][1]*1e-6*L*dT;
+  function draw(){let h='';const ks=Object.keys(A);const d=k=>A[k][1]*1e-6*L*dT;const mx=Math.max(...ks.map(k=>Math.abs(d(k))))*1000||1,f=Math.min(8,(560-60-L*120-80)/mx);
     if(mode==='bars'){h+=`<line x1="60" x2="60" y1="40" y2="390" stroke="#ecc987" stroke-width="3"/><text x="60" y="30" fill="#9fd8e0" font-size="13" text-anchor="middle" direction="rtl">مثبتة هنا</text>`;
-      ks.forEach((k,i)=>{const y=60+i*68,w=L*120,ex=d(k)*1000*8;h+=`<rect x="60" y="${y}" width="${w}" height="26" fill="${A[k][2]}" opacity=".35"/><rect x="60" y="${y}" width="${Math.max(4,w+ex)}" height="26" rx="3" fill="${A[k][2]}"/><text x="${60+w+ex+12}" y="${y+18}" fill="#ecc987" font-size="14" font-family="Inter">${(d(k)*1000).toFixed(2)} mm</text><text x="62" y="${y+44}" fill="#cfe9ef" font-size="13" direction="rtl" text-anchor="end">${A[k][0]} (α = ${A[k][1]}×10⁻⁶)</text>`});
-      h+=`<text x="620" y="410" fill="#9fd8e0" font-size="12" text-anchor="start" direction="rtl">الزيادة مكبّرة 8000 مرة لتظهر</text>`}
+      ks.forEach((k,i)=>{const y=60+i*68,w=L*120,ex=d(k)*1000*f;h+=`<rect x="60" y="${y}" width="${w}" height="26" fill="${A[k][2]}" opacity=".35"/><rect x="60" y="${y}" width="${Math.max(4,w+ex)}" height="26" rx="3" fill="${A[k][2]}"/><text x="${60+w+ex+12}" y="${y+18}" fill="#ecc987" font-size="14" font-family="Inter">${(d(k)*1000).toFixed(2)} mm</text><text x="62" y="${y+44}" fill="#cfe9ef" font-size="13" direction="rtl" text-anchor="end">${A[k][0]} (α = ${A[k][1]}×10⁻⁶)</text>`});
+      h+=`<text x="620" y="410" fill="#9fd8e0" font-size="12" text-anchor="start" direction="rtl">الزيادة مكبّرة ${Math.round(f*1000)} مرة لتظهر</text>`}
     else{const da=A[top][1]-A[bot][1],k=Math.max(-0.005,Math.min(0.005,da*dT*0.000006));/* curvature */const R=k===0?1e9:1/Math.abs(k),Lp=360,sg=Math.sign(k);
       const pts=(off)=>{let p='';for(let i=0;i<=40;i++){const s_=i/40*Lp,th=s_*k;const x=s_===0?0:(k===0?s_:Math.sin(th)/k),y=k===0?0:(1-Math.cos(th))/k;const nx=-Math.sin(th),ny=Math.cos(th);p+=(i?'L':'M')+(140+x+nx*off).toFixed(1)+' '+(200+y+ny*off).toFixed(1)}return p};
       h+=`<rect x="110" y="170" width="30" height="60" fill="#475569"/><path d="${pts(-7)}" stroke="${A[top][2]}" stroke-width="14" fill="none"/><path d="${pts(7)}" stroke="${A[bot][2]}" stroke-width="14" fill="none"/>`;
