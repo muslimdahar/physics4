@@ -104,6 +104,7 @@ on('bIn',()=>zoom(1.15));on('bOut',()=>zoom(1/1.15));
 on('bFitW',()=>{fit='width';layout()});on('bFitP',()=>{fit='page';layout()});
 on('bSide',()=>{side.classList.toggle('off');setTimeout(()=>fit&&layout(),280)});
 document.getElementById('sTab').onclick=()=>document.getElementById('bSide').click();
+on('bPrint',()=>window.print());
 on('bFull',()=>{const d=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch(e){}});
 on('bClear',()=>{const r=sc.getBoundingClientRect();const i=wraps.findIndex(w=>w.getBoundingClientRect().bottom>r.top+r.height/2);if(i<0||!(ink[i]||[]).length)return;
   undo.push({i,clear:ink[i]});redo.length=0;ink[i]=[];draw(i);save()});
