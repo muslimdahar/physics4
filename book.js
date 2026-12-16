@@ -117,6 +117,8 @@ document.querySelectorAll('#pages .labbtn[data-lab]').forEach(btn=>{if(btn.query
   const q=document.createElement('span');q.className='qr';q.innerHTML='<img alt="" src="qr/'+btn.dataset.lab+'.svg"><i>امسحي لفتح المختبر</i>';btn.append(q)});
 /* offline: works without internet after the first visit */
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* a new version took over: reload once so the new pages show at once */
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}
 /* printing: show every answer on paper, restore afterwards */
 let shut=[];
 addEventListener('beforeprint',()=>{Object.keys(ink).forEach(i=>{if((ink[i]||[]).length)mk(+i)});shut=[...document.querySelectorAll('#pages details:not([open])')];shut.forEach(x=>x.open=true)});
