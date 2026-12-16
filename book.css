@@ -73,7 +73,7 @@ details.rv summary:after{display:none}
 .body{position:absolute;top:92px;right:46px;left:46px;bottom:64px}
 /* tag legend (shared) */
 .tg{display:inline-block;font:700 12.5px/1.6 Inter,"IBM Plex Sans Arabic",sans-serif;padding:0 8px;border-radius:5px;color:#fff;background:var(--teal);margin-left:6px;vertical-align:1px;white-space:nowrap}
-.tg.def{background:#0b4f74}.tg.q{background:#7c3aed}.tg.why{background:#c2410c}.tg.cmp{background:#0f766e}.tg.what{background:#be185d}.tg.dep{background:#4338ca}.tg.der{background:#334155}.tg.ex{background:#15803d}.tg.lab{background:#0e7490}.tg.book{background:#b45309}.tg.imp{background:#dc2626}.tg.gen{background:#475569}
+.tg.def{background:#0b4f74}.tg.q{background:#7c3aed}.tg.why{background:#c2410c}.tg.cmp{background:#0f766e}.tg.what{background:#be185d}.tg.dep{background:#4338ca}.tg.der{background:#334155}.tg.ex{background:#15803d}.tg.act{background:#0e7490}.tg.book{background:#b45309}.tg.imp{background:#dc2626}.tg.gen{background:#475569}
 .ans{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fde7b0;color:#8a5a00;font:700 11px Inter,"IBM Plex Sans Arabic",sans-serif;margin-left:5px;vertical-align:1px}
 
 /* formulas: classic italic; latin: Inter */

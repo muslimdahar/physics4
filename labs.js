@@ -627,7 +627,134 @@ photom:{t:'مختبر الفوتوميتر بين مصباحين',s:'I₁ / r₁
     h+=`<text x="${L}" y="${120-Math.sqrt(I1)*2.2}" fill="#cfe9ef" font-size="15" text-anchor="middle" ${FT}>I₁ = ${I1}</text><text x="${Rx}" y="${120-Math.sqrt(I2)*2.2}" fill="#cfe9ef" font-size="15" text-anchor="middle" ${FT}>I₂ = ${I2}</text>`;
     h+=`<text x="320" y="56" fill="${eq?'#4ade80':'#9fd8e0'}" font-size="16" text-anchor="middle" direction="rtl">${eq?'✓ تساوت شدة الاستضاءة على الوجهين':'حرّكي الفوتوميتر حتى يتساوى الوجهان'}</text>`;
     s.innerHTML=h;o.e1.textContent=E1.toFixed(1)+' Lux';o.e2.textContent=E2.toFixed(1)+' Lux';o.st.textContent=eq?'متساويتان':(E1>E2?'الوجه الأول أشد':'الوجه الثاني أشد')}
-  X.el.max=d-0.05;draw()}}
+  X.el.max=d-0.05;draw()}},
+
+/* ---------------- ch6: reflection ---------------- */
+refl:{t:'مختبر قانون الانعكاس',s:'θ₁ = θ₁′ — نشاط الليزر والمرآة والمنقلة',init(){
+  let th=35,showN=true;const s=svg('0 0 640 420');const O=[320,330],R=250;
+  const P=(phi,L)=>[O[0]+L*Math.cos(phi*Math.PI/180),O[1]+L*Math.sin(phi*Math.PI/180)];
+  const arc=(r,a,b,col)=>{const p=P(a,r),q=P(b,r);return `<path d="M${p[0]} ${p[1]}A${r} ${r} 0 0 ${b>a?1:0} ${q[0]} ${q[1]}" stroke="${col}" stroke-width="2" fill="none"/>`};
+  const c1=card('الليزر');const A=slider(c1,'زاوية السقوط θ₁',0,85,1,th,'°',v=>{th=v;draw()});
+  btns(c1,[['25°',()=>A.set(25)],['30°',()=>A.set(30)],['35°',()=>A.set(35)],['40°',()=>A.set(40)],['العمود المقام',b=>{showN=!showN;b.classList.toggle('on',showN);draw()},'alt on']]);
+  const o=ro(card('القراءات'),[['i','زاوية السقوط θ₁'],['r','زاوية الانعكاس θ₁′'],['d','الزاوية بين الشعاعين']]);
+  const c3=card('جدول القراءات');const tb=$('div',{style:'font:600 15px Inter,"IBM Plex Sans Arabic";line-height:1.9'});c3.append(tb);const rows=[];
+  btns(c3,[['سجّلي القراءة',()=>{if(!rows.includes(th)){rows.push(th);rows.sort((a,b)=>a-b)}tab()}],['مسح',()=>{rows.length=0;tab()},'alt']]);
+  function tab(){tb.innerHTML=rows.length?rows.map(x=>`θ₁ = ${x}° ⇐ θ₁′ = ${x}° ✓`).join('<br>'):'<span style="opacity:.7">سجّلي عدة زوايا كما في جدول 1 في الكتاب</span>'}
+  sum(`<p>مهما غيّرتِ زاوية السقوط تبقى <b>زاوية الانعكاس مساوية لها</b> <span class="f">(θ₁ = θ₁′)</span>، والشعاعان والعمود المقام في <b>مستوٍ واحد</b> (مستوى الورقة).</p><p>عند السقوط العمودي <span class="f">(θ₁ = 0)</span> يرتد الشعاع على نفسه.</p>`);
+  function draw(){let h=`<rect x="20" y="20" width="600" height="380" rx="12" fill="#031827"/>`;
+    h+=`<path d="M${O[0]-R} ${O[1]}A${R} ${R} 0 0 1 ${O[0]+R} ${O[1]}Z" fill="#fde68a" opacity=".12" stroke="#d6a956"/>`;
+    for(let d=0;d<=180;d+=5){const p=P(-d,R),q=P(-d,R-(d%30?8:16));h+=`<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" stroke="#d6a956" opacity=".7"/>`;
+      if(d%30==0&&d!=90&&d!=0&&d!=180){const t=P(-d,R-32);h+=`<text x="${t[0]}" y="${t[1]+5}" fill="#d6a956" font-size="13" text-anchor="middle" font-family="Inter">${Math.abs(90-d)}°</text>`}}
+    h+=`<rect x="${O[0]-280}" y="${O[1]}" width="560" height="12" fill="#94a3b8"/><path d="M${O[0]-280} ${O[1]}H${O[0]+280}" stroke="#e2e8f0" stroke-width="3"/>`;
+    h+=`<text x="${O[0]}" y="${O[1]+40}" fill="#cbd5e1" font-size="15" text-anchor="middle" direction="rtl">مرآة مستوية</text>`;
+    if(showN)h+=`<path d="M${O[0]} ${O[1]}V${O[1]-R}" stroke="#94a3b8" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+    const a=P(-90-th,R-6),b=P(-90+th,R-6);
+    h+=`<path d="M${a[0]} ${a[1]}L${O[0]} ${O[1]}" stroke="#ef4444" stroke-width="4"/><path d="M${O[0]} ${O[1]}L${b[0]} ${b[1]}" stroke="#f97316" stroke-width="4"/>`;
+    const am=P(-90-th,R*0.5),bm=P(-90+th,R*0.5);
+    h+=`<circle cx="${am[0]}" cy="${am[1]}" r="6" fill="#ef4444"/><circle cx="${bm[0]}" cy="${bm[1]}" r="6" fill="#f97316"/>`;
+    if(th>0){h+=arc(70,-90-th,-90,'#fca5a5')+arc(84,-90,-90+th,'#fdba74');
+      const li=th<22?[O[0]-80,O[1]-150]:P(-90-th/2,104),lr=th<22?[O[0]+80,O[1]-150]:P(-90+th/2,118);
+      h+=`<text x="${li[0]}" y="${li[1]+6}" fill="#fca5a5" font-size="17" text-anchor="middle" ${FT}>θ₁ = ${th}°</text><text x="${lr[0]}" y="${lr[1]+6}" fill="#fdba74" font-size="17" text-anchor="middle" ${FT}>θ₁′ = ${th}°</text>`}
+    h+=`<circle cx="${O[0]}" cy="${O[1]}" r="5" fill="#ecc987"/>`;
+    h+=`<text x="600" y="52" fill="#9fd8e0" font-size="15" text-anchor="start" direction="rtl">${th==0?'سقوط عمودي: يرتد الشعاع على نفسه':'الشعاع الساقط (أحمر) والمنعكس (برتقالي)'}</text>`;
+    s.innerHTML=h;o.i.textContent=th+'°';o.r.textContent=th+'°';o.d.textContent=(2*th)+'°'}
+  tab();draw()}},
+
+/* ---------------- ch6: Snell ---------------- */
+snell:{t:'مختبر قانون سنيل',s:'n₁ sin θ₁ = n₂ sin θ₂',init(){
+  const M=[['الفراغ',1],['الهواء',1.00029],['الماء',1.33],['الأسيتون',1.36],['رابع كلوريد الكاربون',1.46],['الكليسرين',1.47],['زجاج (1.5)',1.5],['زجاج شبابيك',1.52],['كلوريد الصوديوم',1.54],['الزركون',1.92],['الماس',2.42]];
+  let m1=1,m2=2,th=60;const s=svg('0 0 640 440');const O=[320,220];
+  const P=(phi,L)=>[O[0]+L*Math.cos(phi*Math.PI/180),O[1]+L*Math.sin(phi*Math.PI/180)];
+  const arc=(r,a,b,col)=>{const p=P(a,r),q=P(b,r);return `<path d="M${p[0]} ${p[1]}A${r} ${r} 0 0 ${b>a?1:0} ${q[0]} ${q[1]}" stroke="${col}" stroke-width="2" fill="none"/>`};
+  const ray=(a,b,col,w,op)=>{const mx=a[0]+(b[0]-a[0])*.55,my=a[1]+(b[1]-a[1])*.55,an=Math.atan2(b[1]-a[1],b[0]-a[0]);const p1=[mx+11*Math.cos(an+2.7),my+11*Math.sin(an+2.7)],p2=[mx+11*Math.cos(an-2.7),my+11*Math.sin(an-2.7)];
+    return `<g opacity="${op}"><path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${col}" stroke-width="${w}"/><path d="M${mx} ${my}L${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}Z" fill="${col}"/></g>`};
+  const c1=card('الوسطان (من جدول 2)');
+  const mk=(lbl,init,cb)=>{const l=$('label',{},lbl);const sel=$('select',{style:'width:100%;height:44px;border-radius:12px;border:0;color:#031827;background:#eaf6fb;font:700 16px Inter,"IBM Plex Sans Arabic";margin-top:4px;padding:0 10px'});M.forEach((x,i)=>sel.append(new Option(x[0]+' · n = '+x[1],i)));sel.value=init;sel.onchange=()=>{cb(+sel.value);draw()};l.append(sel);c1.append(l);return sel};
+  const S1=mk('الوسط الأول (يأتي منه الضوء)',m1,v=>m1=v),S2=mk('الوسط الثاني',m2,v=>m2=v);
+  const A=slider(c1,'زاوية السقوط θ₁',0,89,0.5,th,'°',v=>{th=v;draw()});
+  const set=(a,b,t)=>{m1=a;m2=b;S1.value=a;S2.value=b;A.set(t)};
+  btns(c1,[['مثال 2: هواء ← ماء 60°',()=>set(1,2,60)],['مسألة 6: هواء ← زجاج 30°',()=>set(1,6,30),'alt'],['اعكسي الاتجاه',()=>set(m2,m1,th),'alt']]);
+  const o=ro(card('القراءات'),[['rel','₁n₂ = n₂ / n₁'],['t2','زاوية الانكسار θ₂'],['v1','سرعة الضوء في الوسط الأول v₁'],['v2','سرعة الضوء في الوسط الثاني v₂'],['l1','طول موجة ضوء الصوديوم λ₁'],['l2','طول موجته في الثاني λ₂'],['st','ماذا يحدث؟']]);
+  sum(`<p>إلى وسط معامله <b>أكبر</b>: يقترب الشعاع من العمود وتقل السرعة والطول الموجي.</p><p>إلى وسط معامله <b>أصغر</b>: يبتعد عن العمود، وقد ينعكس كلياً إذا تجاوزت <span class="f">θ₁</span> الزاوية الحرجة.</p><p><span class="f">v = c / n</span> ، <span class="f">λ = λ₀ / n</span> والتردد ثابت.</p>`);
+  function draw(){const n1=M[m1][1],n2=M[m2][1],x=n1*Math.sin(th*Math.PI/180)/n2,tir=x>1;const t2=tir?null:Math.asin(x)*180/Math.PI;
+    const shade=n=>Math.min(.55,.04+.33*(n-1));
+    let h=`<rect x="20" y="20" width="600" height="400" rx="12" fill="#031827"/><rect x="20" y="20" width="600" height="200" fill="#2ad4c9" opacity="${shade(n1)}"/><rect x="20" y="220" width="600" height="200" fill="#2ad4c9" opacity="${shade(n2)}"/><path d="M20 220H620" stroke="#9fd8e0" stroke-width="2"/>`;
+    h+=`<text x="604" y="48" fill="#e8f6fa" font-size="16" font-weight="700" text-anchor="start" direction="rtl">${M[m1][0]}</text><text x="604" y="404" fill="#e8f6fa" font-size="16" font-weight="700" text-anchor="start" direction="rtl">${M[m2][0]}</text>`;
+    h+=`<text x="36" y="48" fill="#cfe9ef" font-size="16" ${FT}>n₁ = ${n1}</text><text x="36" y="404" fill="#cfe9ef" font-size="16" ${FT}>n₂ = ${n2}</text>`;
+    h+=`<path d="M${O[0]} 32V408" stroke="#94a3b8" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+    const a=P(-90-th,185);h+=ray(a,O,'#ef4444',4,1);
+    const Rf=tir?1:(()=>{const ci=Math.cos(th*Math.PI/180),ct=Math.cos(t2*Math.PI/180);const rs=((n1*ci-n2*ct)/(n1*ci+n2*ct))**2,rp=((n1*ct-n2*ci)/(n1*ct+n2*ci))**2;return (rs+rp)/2})();
+    h+=ray(O,P(-90+th,185),'#f97316',tir?4:2.5,Math.max(.25,Math.min(1,Rf*3)));
+    if(!tir){h+=ray(O,P(90-t2,185),'#ef4444',4,1);if(t2>0.5){h+=arc(62,90-t2,90,'#fca5a5');const q=P(90-t2*0.45,98);h+=`<text x="${q[0]}" y="${q[1]+6}" fill="#fecaca" font-size="17" text-anchor="middle" ${FT}>θ₂ = ${t2.toFixed(1)}°</text>`}
+      const g=P(90-th,175),g0=P(90-th,122);h+=`<path d="M${g0[0]} ${g0[1]}L${g[0]} ${g[1]}" stroke="#94a3b8" stroke-dasharray="4 5" opacity=".6"/>`}
+    else h+=`<text x="320" y="330" fill="#fca5a5" font-size="19" font-weight="700" text-anchor="middle" direction="rtl">انعكاس كلي داخلي: لا يوجد شعاع منكسر</text>`;
+    if(th>0.5){h+=arc(56,-90-th,-90,'#fca5a5');const q=P(-90-th*0.5,92);h+=`<text x="${q[0]}" y="${q[1]+6}" fill="#fecaca" font-size="17" text-anchor="middle" ${FT}>θ₁ = ${th}°</text>`}
+    h+=`<circle cx="${O[0]}" cy="${O[1]}" r="5" fill="#ecc987"/>`;
+    s.innerHTML=h;o.rel.textContent=(n2/n1).toFixed(3);o.t2.textContent=tir?'لا يوجد':t2.toFixed(2)+'°';
+    o.v1.textContent=(3/n1).toFixed(2)+' × 10⁸ m/s';o.v2.textContent=(3/n2).toFixed(2)+' × 10⁸ m/s';o.l1.textContent=(589/n1).toFixed(0)+' nm';o.l2.textContent=(589/n2).toFixed(0)+' nm';
+    o.st.textContent=tir?'انعكاس كلي داخلي':Math.abs(n1-n2)<1e-6||th==0?'لا ينكسر':(n2>n1?'يقترب من العمود':'يبتعد عن العمود')}
+  draw()}},
+
+/* ---------------- ch6: critical angle / TIR ---------------- */
+tir:{t:'مختبر الزاوية الحرجة والانعكاس الكلي',s:'sin θc = n₂ / n₁ ، n = 1 / sin θc',init(){
+  const D=[['زجاج شبابيك',1.52],['الماء',1.33],['زجاج (1.5)',1.5],['الزركون',1.92],['الماس',2.42]];
+  let k=0,th=30;const s=svg('0 0 640 440');const O=[320,190];
+  const P=(phi,L)=>[O[0]+L*Math.cos(phi*Math.PI/180),O[1]+L*Math.sin(phi*Math.PI/180)];
+  const arc=(r,a,b,col)=>{const p=P(a,r),q=P(b,r);return `<path d="M${p[0]} ${p[1]}A${r} ${r} 0 0 ${b>a?1:0} ${q[0]} ${q[1]}" stroke="${col}" stroke-width="2" fill="none"/>`};
+  const c1=card('الوسط الأكثف (نصف أسطوانة)');const sel=$('select',{style:'width:100%;height:44px;border-radius:12px;border:0;color:#031827;background:#eaf6fb;font:700 16px Inter,"IBM Plex Sans Arabic";margin-top:4px;padding:0 10px'});D.forEach((x,i)=>sel.append(new Option(x[0]+' · n = '+x[1],i)));sel.onchange=()=>{k=+sel.value;draw()};c1.append(sel);
+  const A=slider(c1,'زاوية السقوط داخل الوسط θ₁',0,85,0.1,th,'°',v=>{th=v;draw()});
+  const tc=()=>Math.asin(1/D[k][1])*180/Math.PI;
+  btns(c1,[['عند الحرجة تماماً',()=>A.set(+tc().toFixed(1))],['أقل منها',()=>A.set(+Math.max(0,tc()-15).toFixed(1)),'alt'],['أكبر منها',()=>A.set(+Math.min(85,tc()+12).toFixed(1)),'alt']]);
+  const o=ro(card('القراءات'),[['c','الزاوية الحرجة θc'],['t2','زاوية الانكسار في الهواء'],['R','نسبة الضوء المنعكس'],['st','الحالة']]);
+  sum(`<p>كلما كبرت زاوية السقوط داخل الوسط الأكثف ابتعد المنكسر عن العمود وضعُف، وقوي المنعكس.</p><p>عند <span class="f">θ₁ = θc</span> يخرج المنكسر مماساً للسطح <span class="f">(θ₂ = 90°)</span>، وبعدها <b>ينعكس الضوء كله</b>.</p><p>جرّبي الماس: زاويته الحرجة صغيرة جداً (حوالي <span class="f">24.4°</span>) ولهذا يتألق.</p>`);
+  function draw(){const n=D[k][1],c=tc(),x=n*Math.sin(th*Math.PI/180),tir=x>=1;const t2=tir?90:Math.asin(x)*180/Math.PI;
+    let R=1;if(!tir){const ci=Math.cos(th*Math.PI/180),ct=Math.cos(t2*Math.PI/180);const rs=((n*ci-ct)/(n*ci+ct))**2,rp=((n*ct-ci)/(n*ct+ci))**2;R=(rs+rp)/2}
+    let h=`<rect x="20" y="20" width="600" height="400" rx="12" fill="#031827"/>`;
+    h+=`<path d="M${O[0]-210} ${O[1]}A210 210 0 0 0 ${O[0]+210} ${O[1]}Z" fill="#2ad4c9" opacity="${.12+.12*(n-1.33)}" stroke="#9fd8e0" stroke-width="2"/>`;
+    h+=`<text x="604" y="48" fill="#e8f6fa" font-size="16" font-weight="700" text-anchor="start" direction="rtl">الهواء</text><text x="604" y="404" fill="#e8f6fa" font-size="16" font-weight="700" text-anchor="start" direction="rtl">${D[k][0]}</text>`;
+    h+=`<path d="M${O[0]} 32V408" stroke="#94a3b8" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+    const a=P(90+th,205);h+=`<path d="M${a[0]} ${a[1]}L${O[0]} ${O[1]}" stroke="#ef4444" stroke-width="4"/>`;
+    const r=P(90-th,205);h+=`<path d="M${O[0]} ${O[1]}L${r[0]} ${r[1]}" stroke="#f97316" stroke-width="${tir?4:1.5+2.5*R}" opacity="${Math.max(.25,Math.min(1,R*2.5))}"/>`;
+    if(!tir||Math.abs(th-c)<0.05){const b=P(-90+t2,160);h+=`<path d="M${O[0]} ${O[1]}L${b[0]} ${b[1]}" stroke="#ef4444" stroke-width="${Math.max(1.2,4*(1-R))}" opacity="${Math.max(.3,1-R)}"/>`;
+      if(t2>3&&t2<86){h+=arc(54,-90,-90+t2,'#fca5a5');const q=P(-90+t2*0.5,88);h+=`<text x="${q[0]}" y="${q[1]+6}" fill="#fecaca" font-size="16" text-anchor="middle" ${FT}>θ₂ = ${t2.toFixed(1)}°</text>`}}
+    if(th>1){h+=arc(52,90,90+th,'#fca5a5');const q=P(90+th*0.5,84);h+=`<text x="${q[0]}" y="${q[1]+6}" fill="#fecaca" font-size="16" text-anchor="middle" ${FT}>θ₁ = ${th.toFixed(1)}°</text>`}
+    const cc=P(90+c,200),c0=P(90+c,112);h+=`<path d="M${c0[0]} ${c0[1]}L${cc[0]} ${cc[1]}" stroke="#4ade80" stroke-dasharray="3 6" stroke-width="2" opacity=".8"/>`;
+    const st=tir?(Math.abs(th-c)<0.05?'عند الزاوية الحرجة':'انعكاس كلي داخلي'):(Math.abs(th-c)<0.06?'عند الزاوية الحرجة':'انكسار + انعكاس جزئي');
+    h+=`<text x="320" y="62" fill="${tir?'#fca5a5':'#9fd8e0'}" font-size="19" font-weight="700" text-anchor="middle" direction="rtl">${st}</text>`;
+    h+=`<text x="40" y="404" fill="#86efac" font-size="14" text-anchor="end" direction="rtl">الخط الأخضر المتقطع = اتجاه الزاوية الحرجة</text>`;
+    h+=`<circle cx="${O[0]}" cy="${O[1]}" r="5" fill="#ecc987"/>`;
+    s.innerHTML=h;o.c.textContent=c.toFixed(1)+'°';o.t2.textContent=tir&&Math.abs(th-c)>=0.05?'لا يوجد':t2.toFixed(1)+'°';o.R.textContent=(R*100).toFixed(0)+'%';o.st.textContent=st}
+  draw()}},
+
+/* ---------------- ch6: optical fiber ---------------- */
+fiber:{t:'مختبر الليف البصري',s:'يبقى الضوء محبوساً إذا كانت زاوية سقوطه على الغلاف أكبر من الحرجة',init(){
+  let al=25,nc=1.5,nk=1.4;const s=svg('0 0 640 420');const X0=70,X1=600,Y1=170,Y2=250,Yc=210;
+  const c1=card('الضوء الداخل');slider(c1,'زاوية الدخول (من محور الليف)',0,80,1,al,'°',v=>{al=v;draw()});
+  const c2=card('مادة الليف');slider(c2,'معامل انكسار القلب',1.40,1.70,0.01,nc,'',v=>{nc=v;draw()});slider(c2,'معامل انكسار الغلاف',1.30,1.68,0.01,nk,'',v=>{nk=v;draw()});
+  const o=ro(card('القراءات'),[['b','زاوية الانكسار داخل القلب'],['w','زاوية السقوط على الغلاف'],['c','الزاوية الحرجة (قلب ← غلاف)'],['st','الحالة']]);
+  sum(`<p>الضوء يسقط على جدار القلب بزاوية <b>أكبر من الحرجة</b> فينعكس كلياً مرة بعد مرة حتى يخرج من الطرف الآخر.</p><p>لهذا يُصنع <b>الغلاف بمعامل انكسار أقل قليلاً من القلب</b>. جرّبي جعل معامل الغلاف أكبر من القلب: يهرب الضوء فوراً.</p>`);
+  function draw(){const b=Math.asin(Math.sin(al*Math.PI/180)/nc)*180/Math.PI,w=90-b,ok=nk<nc,c=ok?Math.asin(nk/nc)*180/Math.PI:null,trap=ok&&w>c;
+    let h=`<rect x="20" y="20" width="600" height="380" rx="12" fill="#031827"/>`;
+    h+=`<rect x="${X0}" y="${Y1-22}" width="${X1-X0}" height="${Y2-Y1+44}" fill="#9fd8e0" opacity=".14"/><rect x="${X0}" y="${Y1}" width="${X1-X0}" height="${Y2-Y1}" fill="#2ad4c9" opacity=".28"/>`;
+    h+=`<path d="M${X0} ${Y1}H${X1}M${X0} ${Y2}H${X1}" stroke="#9fd8e0" stroke-width="1.5"/>`;
+    h+=`<text x="${X1}" y="${Y1-30}" fill="#9fd8e0" font-size="14" text-anchor="start" direction="rtl">الغلاف n = ${nk.toFixed(2)}</text><text x="${X1}" y="${Y2+44}" fill="#2ad4c9" font-size="14" text-anchor="start" direction="rtl">القلب n = ${nc.toFixed(2)}</text>`;
+    // entering ray in air
+    const La=70,ea=[X0-La*Math.cos(al*Math.PI/180),Yc-La*Math.sin(al*Math.PI/180)];
+    h+=`<path d="M${ea[0]} ${ea[1]}L${X0} ${Yc}" stroke="#ef4444" stroke-width="4"/>`;
+    let x=X0,y=Yc,dir=1,op=1,pts=[[x,y]],leaks='';const tb=Math.tan(b*Math.PI/180);
+    if(b<0.3){pts.push([X1,Yc])}else{
+      let guard=0;while(x<X1&&guard++<200&&op>0.04){const ty=dir>0?Y2:Y1;const dx=Math.abs(ty-y)/tb;if(x+dx>=X1){pts.push([X1,y+dir*(X1-x)*tb]);x=X1;break}
+        x+=dx;y=ty;pts.push([x,y]);
+        if(!trap){const t2=ok||nk>=nc?Math.asin(Math.min(1,nc*Math.sin(w*Math.PI/180)/nk))*180/Math.PI:0;const L=60,ang=dir>0?90-t2:-90+t2;const ex=[x+L*Math.cos(ang*Math.PI/180),y+L*Math.sin(ang*Math.PI/180)];
+          leaks+=`<path d="M${x} ${y}L${ex[0]} ${ex[1]}" stroke="#ef4444" stroke-width="3" opacity="${op}"/>`;op*=0.35}
+        dir=-dir}}
+    let seg='';for(let i=1;i<pts.length;i++){const f=trap?1:Math.pow(0.35,i-1);seg+=`<path d="M${pts[i-1][0]} ${pts[i-1][1]}L${pts[i][0]} ${pts[i][1]}" stroke="#ef4444" stroke-width="3.5" opacity="${Math.max(.05,f)}"/>`}
+    h+=seg+leaks;
+    if(trap||b<0.3){const last=pts[pts.length-1];h+=`<circle cx="${X1}" cy="${last[1]}" r="10" fill="#fde047" opacity=".8"/><text x="${X1-14}" y="${Y2+80}" fill="#4ade80" font-size="17" font-weight="700" text-anchor="start" direction="rtl">✓ وصل الضوء إلى الطرف الآخر</text>`}
+    else h+=`<text x="${X1-14}" y="${Y2+80}" fill="#fca5a5" font-size="17" font-weight="700" text-anchor="start" direction="rtl">✗ يهرب الضوء من جدار الليف</text>`;
+    s.innerHTML=h;o.b.textContent=b.toFixed(1)+'°';o.w.textContent=b<0.3?'لا يصطدم بالجدار':w.toFixed(1)+'°';o.c.textContent=ok?c.toFixed(1)+'°':'لا توجد (الغلاف أكثف)';
+    o.st.textContent=b<0.3?'يسير على المحور':trap?'انعكاس كلي داخلي':'ينكسر ويخرج من الغلاف'}
+  draw()}}
 
 
 };
